@@ -1,6 +1,6 @@
 "use client";
 
-import { getFieldValue, useForm, useFormData } from "@conform-to/react/future";
+import { getFieldValue, useFormData } from "@conform-to/react/future";
 import {
   ButtonGroup,
   cn,
@@ -19,7 +19,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import type { Match } from "@/lib/type";
-import { createSubmitHandler, withCallbacks } from "@/lib/utils/form";
+import { createSubmitHandler, useForm, withCallbacks } from "@/lib/utils/form";
 import { createGame } from "./actions";
 import { createCreateGameSchema } from "./schema";
 import { TiedPlayersAlert } from "./tied-players-alert";
@@ -33,7 +33,7 @@ export type CreateGameDrawerProps = {
 export function CreateGameDrawer({ isOpen, onOpenChange, match }: CreateGameDrawerProps) {
   const { rule } = match;
   const [lastResult, formAction, isPending] = useActionState(
-    withCallbacks(createGame.bind(null, match.id, rule), {
+    withCallbacks(createGame.bind(null, match.id), {
       onSuccess: () => handleOpenChange(false),
     }),
     null,
@@ -43,40 +43,39 @@ export function CreateGameDrawer({ isOpen, onOpenChange, match }: CreateGameDraw
     createCreateGameSchema({
       playersCount: rule.playersCount,
       defaultPoints: rule.defaultPoints,
+      playerIds: match.players.map(({ id }) => id),
     }),
     {
       lastResult,
       onSubmit: createSubmitHandler(formAction),
       defaultValue: {
-        players: match.players.map((player) => ({
-          id: player.id,
-          points: "",
-          name: player.name,
-        })),
+        players: match.players.map((player) => ({ id: player.id })),
       },
     },
   );
 
   const playersFieldList = fields.players.getFieldList();
+  const playerNames = new Map(match.players.map(({ id, name }) => [id, name]));
 
-  const players =
-    useFormData(form.id, (formData) =>
-      getFieldValue(formData, fields.players.name, {
-        type: "object",
-        array: true,
+  // 入力中の点数（未入力は undefined）
+  const players = useFormData(
+    form.id,
+    (formData) =>
+      playersFieldList.map((item) => {
+        const value = getFieldValue(formData, item.getFieldset().points.name, {
+          type: "string",
+          optional: true,
+        });
+        return { points: value === undefined || value === "" ? undefined : Number(value) };
       }),
-    ) ?? [];
+    { fallback: [] },
+  );
 
-  const totalPoints = players.reduce((sum, p) => sum + (Number(p.points) || 0), 0);
+  const filledPoints = players.flatMap(({ points }) => (points === undefined ? [] : [points]));
+  const totalPoints = filledPoints.reduce((sum, points) => sum + points, 0);
   const totalPointsToBe = (rule.defaultPoints / 100) * rule.playersCount;
-  const filledCount = players.filter((p) => p.points !== "").length;
-  const isAutoFillAvailable = filledCount === rule.playersCount - 1;
-
-  const hasTiedPlayers = (() => {
-    const filled = players.map((p) => p.points).filter((v) => v !== "");
-    if (filled.length < 2) return false;
-    return new Set(filled).size < filled.length;
-  })();
+  const isAutoFillAvailable = filledPoints.length === rule.playersCount - 1;
+  const hasTiedPlayers = new Set(filledPoints).size < filledPoints.length;
 
   function handleOpenChange(open: boolean) {
     onOpenChange(open);
@@ -99,19 +98,11 @@ export function CreateGameDrawer({ isOpen, onOpenChange, match }: CreateGameDraw
                 <ul className="space-y-2">
                   {playersFieldList.map((player, index) => {
                     const playerFields = player.getFieldset();
-                    const playerPoints = players?.[index]?.points;
+                    const playerId = playerFields.id.defaultValue;
+                    const playerPoints = players[index]?.points;
                     return (
                       <li key={player.key}>
-                        <input
-                          type="hidden"
-                          name={playerFields.id.name}
-                          value={playerFields.id.defaultValue}
-                        />
-                        <input
-                          type="hidden"
-                          name={playerFields.name.name}
-                          value={playerFields.name.defaultValue}
-                        />
+                        <input type="hidden" name={playerFields.id.name} value={playerId} />
                         <TextField
                           variant="secondary"
                           type="number"
@@ -120,10 +111,10 @@ export function CreateGameDrawer({ isOpen, onOpenChange, match }: CreateGameDraw
                         >
                           <div className="flex flex-row items-center gap-2">
                             <Label className="grow text-sm text-foreground">
-                              {playerFields.name.defaultValue}
+                              {playerId && playerNames.get(playerId)}
                             </Label>
                             <InputGroup className="min-w-0 shrink-0 basis-32">
-                              {isAutoFillAvailable && !playerPoints && (
+                              {isAutoFillAvailable && playerPoints === undefined && (
                                 <InputGroup.Prefix>
                                   <Button
                                     size="sm"
@@ -135,16 +126,7 @@ export function CreateGameDrawer({ isOpen, onOpenChange, match }: CreateGameDraw
                                       intent.update({
                                         name: fields.players.name,
                                         index,
-                                        value: {
-                                          id:
-                                            (
-                                              players?.[index] as {
-                                                id?: string;
-                                              }
-                                            )?.id ?? "",
-                                          points: String(remainder),
-                                          name: playerFields.name.defaultValue,
-                                        },
+                                        value: { id: playerId, points: remainder },
                                       });
                                     }}
                                   >
@@ -156,7 +138,7 @@ export function CreateGameDrawer({ isOpen, onOpenChange, match }: CreateGameDraw
                               <InputGroup.Suffix className="pl-1">
                                 <span
                                   className={cn("mt-0.5 mr-1 text-xs", {
-                                    "text-foreground": !!playerPoints,
+                                    "text-foreground": playerPoints !== undefined,
                                   })}
                                 >
                                   00
@@ -205,9 +187,9 @@ export function CreateGameDrawer({ isOpen, onOpenChange, match }: CreateGameDraw
                     );
                   })}
                 </ul>
-                {form.fieldErrors?.players?.[0] && (
+                {fields.players.errors && (
                   <Typography type="body-xs" className="mt-1 whitespace-pre-wrap text-danger">
-                    {form.fieldErrors.players[0]}
+                    {fields.players.errors.join("\n")}
                   </Typography>
                 )}
               </div>

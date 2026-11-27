@@ -1,3 +1,4 @@
+import { configureCoercion } from "@conform-to/zod/v4/future";
 import { z } from "zod";
 import {
   calcMethods,
@@ -9,7 +10,67 @@ import {
   inclinesPresetsFor4Players,
   NAME_MAX_LENGTH,
   OTP_LENGTH,
+  rates,
 } from "@/lib/config";
+
+// 個別にメッセージを書いていない検証（enum の範囲外など）も日本語で出す
+z.config(z.locales.ja());
+
+/**
+ * フォームの値を schema の型に合わせて変換する。
+ * 前後の空白は取り除き、空白だけの入力は未入力（undefined）として扱う。
+ */
+export const { coerceFormValue } = configureCoercion({
+  stripEmptyString: (value) => {
+    const trimmed = value.trim();
+    return trimmed === "" ? undefined : trimmed;
+  },
+});
+
+/** フォームに出さない値（bind した ID など）の検証に使う */
+const id = z.guid();
+
+type ChipRatePreset = (typeof chipRatePresets)[number];
+const fixedChipRatePresets = chipRatePresets.filter(
+  (preset): preset is Exclude<ChipRatePreset, "custom"> => preset !== "custom",
+) as [Exclude<ChipRatePreset, "custom">, ...Exclude<ChipRatePreset, "custom">[]];
+
+const inclineValue = z.number("ウマを入力してください").int("ウマは整数で入力してください");
+
+/**
+ * ウマ。カスタムを選んだときだけ各着順の値を必須にする（三麻は 3 着まで）。
+ * 出力は DB に保存する "1着_2着_3着_4着" 形式の文字列。
+ */
+function inclineSchema(presets: readonly string[], playersCount: 3 | 4) {
+  const fixedPresets = presets.filter((preset) => preset !== "custom") as [string, ...string[]];
+  const custom = z.object({
+    incline1: inclineValue,
+    incline2: inclineValue,
+    incline3: inclineValue,
+    // 三麻では 4 着の入力欄を隠すだけなので、送られてきても無視する
+    incline4: playersCount === 4 ? inclineValue : z.unknown().transform(() => 0),
+  });
+
+  return z
+    .discriminatedUnion("presets", [
+      z.object({ presets: z.enum(fixedPresets, "ウマを選択してください") }),
+      z.object({
+        presets: z.literal("custom"),
+        custom: custom.refine(
+          ({ incline1, incline2, incline3, incline4 }) =>
+            incline1 + incline2 + incline3 + incline4 === 0,
+          { message: "ウマの合計が0になるように入力してください", path: [] },
+        ),
+      }),
+    ])
+    .transform((incline) => {
+      if (!("custom" in incline)) {
+        return incline.presets;
+      }
+      const { incline1, incline2, incline3, incline4 } = incline.custom;
+      return `${incline1}_${incline2}_${incline3}_${incline4}`;
+    });
+}
 
 export const schema = {
   email: z
@@ -26,144 +87,54 @@ export const schema = {
     .min(DISPLAY_ID_MIN_LENGTH, `ユーザーIDは${DISPLAY_ID_MIN_LENGTH}文字以上で入力してください`)
     .max(DISPLAY_ID_MAX_LENGTH, `ユーザーIDは${DISPLAY_ID_MAX_LENGTH}文字以内で入力してください`)
     .regex(/^[a-zA-Z0-9]+$/, "ユーザーIDは半角英数字のみで入力してください"),
-  calcMethod: z.enum(calcMethods),
+  matchId: id,
+  playerId: id,
+  /** 同じプレイヤーを重複して選べないようにする */
+  playerIds: z
+    .array(id)
+    .refine((ids) => new Set(ids).size === ids.length, "同じプレイヤーが重複しています"),
+  rate: z.literal(rates, "レートを選択してください"),
+  calcMethod: z.enum(calcMethods, "計算方法を選択してください"),
   chipRate: z
-    .object({
-      preset: z.enum(chipRatePresets),
-      custom: z.string().optional(),
-    })
-    .superRefine(({ preset, custom }, ctx) => {
-      if (preset !== "custom") {
-        return;
-      }
-      if (custom === undefined) {
-        ctx.addIssue({
-          code: "custom",
-          message: "チップレートを入力してください",
-          path: ["custom"],
-        });
-        return;
-      }
-      if (Number(custom) < 0) {
-        ctx.addIssue({
-          code: "custom",
-          message: "チップレートは0以上で入力してください",
-          path: ["custom"],
-        });
-      }
-    })
-    .transform(({ preset, custom }) => {
-      if (preset !== "custom" || custom === undefined) {
-        // oxlint-disable-next-line typescript/no-non-null-assertion -- preset is not undefined
-        return chipRatePresetValue[preset]!;
-      }
-      return Number(custom);
-    }),
-  crackBoxBonus: z.string("飛び賞を入力してください").transform(Number),
-  defaultCalcPoints: z.string("オカを入力してください").transform(Number),
-  defaultPoints: z.string("持ち点を入力してください").transform(Number),
-  matchId: z.string(),
-  profileId: z.string(),
-  playerId: z.string(),
-  playersCount: z.union([z.literal("4"), z.literal("3")]).transform(Number),
+    .discriminatedUnion("preset", [
+      z.object({ preset: z.enum(fixedChipRatePresets, "チップを選択してください") }),
+      z.object({
+        preset: z.literal("custom"),
+        custom: z
+          .number("チップレートを入力してください")
+          .int("チップレートは整数で入力してください")
+          .min(0, "チップレートは0以上で入力してください"),
+      }),
+    ])
+    .transform((chipRate) =>
+      "custom" in chipRate
+        ? chipRate.custom
+        : // oxlint-disable-next-line typescript/no-non-null-assertion -- custom 以外のプリセットには値がある
+          chipRatePresetValue[chipRate.preset]!,
+    ),
+  crackBoxBonus: z
+    .number("飛び賞を入力してください")
+    .int("飛び賞は整数で入力してください")
+    .min(0, "飛び賞は0以上で入力してください"),
+  defaultPoints: z
+    .number("持ち点を入力してください")
+    .int("持ち点は整数で入力してください")
+    .positive("持ち点は1以上で入力してください"),
+  defaultCalcPoints: z
+    .number("オカを入力してください")
+    .int("オカは整数で入力してください")
+    .min(0, "オカは0以上で入力してください"),
+  inclineFor4Players: inclineSchema(inclinesPresetsFor4Players, 4),
+  inclineFor3Players: inclineSchema(inclinesPresetsFor3Players, 3),
+  /** 入力は 100 点単位（"250" → 25000 点） */
   points: z
-    .string("点数を入力してください")
-    .transform((v) => (v === "0" || v ? Number(v) * 100 : undefined)),
+    .number("点数を入力してください")
+    .int("点数は100点単位の整数で入力してください")
+    .transform((points) => points * 100),
+  /** 未入力はチップなし（null）として保存する */
   chipCount: z
-    .string()
+    .number("チップの枚数を入力してください")
+    .int("チップの枚数は整数で入力してください")
     .optional()
-    .transform((v) => (v === undefined || v === "" ? null : Number(v))),
-  rate: z.string().transform(Number),
-  inclineFor4Players: z
-    .object({
-      presets: z.enum(inclinesPresetsFor4Players),
-      custom: z
-        .object({
-          incline1: z.coerce.number().optional(),
-          incline2: z.coerce.number().optional(),
-          incline3: z.coerce.number().optional(),
-          incline4: z.coerce.number().optional(),
-        })
-        .optional(),
-    })
-    .superRefine(({ presets, custom }, ctx) => {
-      if (presets !== "custom") {
-        return;
-      }
-      if (
-        custom?.incline1 === undefined ||
-        custom?.incline2 === undefined ||
-        custom?.incline3 === undefined ||
-        custom?.incline4 === undefined
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: "ウマを入力してください",
-          path: [],
-        });
-        return;
-      }
-      const sum = [custom.incline1, custom.incline2, custom.incline3, custom.incline4].reduce(
-        (acc, incline) => acc + incline,
-        0,
-      );
-      if (sum !== 0) {
-        ctx.addIssue({
-          code: "custom",
-          message: "ウマの合計が0になるように入力してください",
-          path: [],
-        });
-      }
-    })
-    .transform(({ presets, custom }) => {
-      if (presets !== "custom" || !custom) {
-        return presets;
-      }
-      return `${custom.incline1}_${custom.incline2}_${custom.incline3}_${custom.incline4}`;
-    }),
-  inclineFor3Players: z
-    .object({
-      presets: z.enum(inclinesPresetsFor3Players),
-      custom: z
-        .object({
-          incline1: z.coerce.number().optional(),
-          incline2: z.coerce.number().optional(),
-          incline3: z.coerce.number().optional(),
-        })
-        .optional(),
-    })
-    .superRefine(({ presets, custom }, ctx) => {
-      if (presets !== "custom") {
-        return;
-      }
-      if (
-        custom?.incline1 === undefined ||
-        custom?.incline2 === undefined ||
-        custom?.incline3 === undefined
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: "ウマを入力してください",
-          path: [],
-        });
-        return;
-      }
-      const sum = [custom.incline1, custom.incline2, custom.incline3].reduce(
-        (acc, incline) => acc + incline,
-        0,
-      );
-      if (sum !== 0) {
-        ctx.addIssue({
-          code: "custom",
-          message: "ウマの合計が0になるように入力してください",
-          path: [],
-        });
-      }
-    })
-    .transform(({ presets, custom }) => {
-      if (presets !== "custom" || !custom) {
-        return presets;
-      }
-      return `${custom.incline1}_${custom.incline2}_${custom.incline3}_0`;
-    }),
+    .transform((chipCount) => chipCount ?? null),
 };

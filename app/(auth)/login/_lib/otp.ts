@@ -55,10 +55,10 @@ export async function sendOtp(email: string, captchaToken?: string): Promise<str
     return null;
   }
   if (error.code === "over_email_send_rate_limit") {
-    return "短時間に送信できる回数を超えました。しばらくしてから再度お試しください。";
+    return "短時間に送信できる回数を超えました。しばらくしてから再度お試しください";
   }
   if (error.code === "captcha_failed") {
-    return "ロボットでないことを確認できませんでした。ページを再読み込みして、もう一度お試しください。";
+    return "ロボットでないことを確認できませんでした。ページを再読み込みして、もう一度お試しください";
   }
-  return "コードを送信できませんでした。";
+  return "コードを送信できませんでした";
 }

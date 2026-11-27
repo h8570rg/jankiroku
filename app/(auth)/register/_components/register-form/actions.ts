@@ -6,6 +6,10 @@ import { updateUserProfile } from "@/lib/data/user";
 import { createClient } from "@/lib/supabase/server";
 import { updateProfileSchema } from "./schema";
 
+/**
+ * @param avatarUrl アップロード済みの画像 URL。クライアントで bind した値なので、
+ * updateUserProfile で本人の画像かどうかを確かめる
+ */
 export async function updateProfile(
   avatarUrl: string | undefined,
   _prevState: unknown,
@@ -15,11 +19,7 @@ export async function updateProfile(
   const result = updateProfileSchema.safeParse(submission.payload);
 
   if (!result.success) {
-    return report(submission, {
-      error: {
-        issues: result.error.issues,
-      },
-    });
+    return report(submission, { error: { issues: result.error.issues } });
   }
   const { name, displayId } = result.data;
 
@@ -34,9 +34,14 @@ export async function updateProfile(
       return report(submission, {
         error: {
           fieldErrors: {
-            displayId: ["このIDは既に使用されています。"],
+            displayId: ["このIDは既に使用されています"],
           },
         },
+      });
+    }
+    if (updateResult.error.code === "INVALID_AVATAR_URL") {
+      return report(submission, {
+        error: { formErrors: ["画像をアップロードし直してください"] },
       });
     }
     throw new Error(`Unexpected updateUserProfile error: ${updateResult.error.code}`);

@@ -1,6 +1,6 @@
 "use client";
 
-import { getFieldValue, parseSubmission, useForm, useFormData } from "@conform-to/react/future";
+import { getFieldValue, parseSubmission, useFormData } from "@conform-to/react/future";
 import {
   cn,
   Description,
@@ -37,20 +37,29 @@ import {
   rateLabel,
   rates,
 } from "@/lib/config";
-import { createSubmitHandler } from "@/lib/utils/form";
+import { useForm } from "@/lib/utils/form";
 import {
   playersCount3DefaultValues,
   playersCount4DefaultValues,
   type RuleOutput,
+  type RulePayload,
   ruleSchema,
 } from "./schema";
 
-export function RuleForm({ onSubmit }: { onSubmit: (ruleData: RuleOutput) => void }) {
+/**
+ * 送信は次のステップに進むだけ。サーバーでも検証し直せるよう、検証前の値（payload）も渡す
+ */
+export function RuleForm({
+  onSubmit,
+}: {
+  onSubmit: (rule: { payload: RulePayload; value: RuleOutput }) => void;
+}) {
   const { form, fields, intent } = useForm(ruleSchema, {
     defaultValue: playersCount4DefaultValues,
-    onSubmit: createSubmitHandler((formData) => {
-      onSubmit(ruleSchema.parse(parseSubmission(formData).payload));
-    }),
+    onSubmit(event, { formData, value }) {
+      event.preventDefault();
+      onSubmit({ payload: parseSubmission(formData).payload, value });
+    },
   });
 
   const inclineField = fields.incline.getFieldset();
@@ -58,13 +67,13 @@ export function RuleForm({ onSubmit }: { onSubmit: (ruleData: RuleOutput) => voi
   const chipRateField = fields.chipRate.getFieldset();
 
   const playersCount = useFormData(form.id, (fd) =>
-    getFieldValue(fd, "playersCount", { type: "string" }),
+    getFieldValue(fd, fields.playersCount.name, { type: "string" }),
   );
   const inclinePreset = useFormData(form.id, (fd) =>
-    getFieldValue(fd, "incline.presets", { type: "string" }),
+    getFieldValue(fd, inclineField.presets.name, { type: "string" }),
   );
   const chipRatePreset = useFormData(form.id, (fd) =>
-    getFieldValue(fd, "chipRate.preset", { type: "string" }),
+    getFieldValue(fd, chipRateField.preset.name, { type: "string" }),
   );
 
   const isCustomIncline = inclinePreset === "custom";
@@ -207,9 +216,9 @@ export function RuleForm({ onSubmit }: { onSubmit: (ruleData: RuleOutput) => voi
                   <FieldError />
                 </TextField>
               </FieldGroup>
-              {fields.incline.errors && (
+              {inclineField.custom.errors && (
                 <Typography type="body-sm" className="mt-2 text-danger">
-                  {fields.incline.errors}
+                  {inclineField.custom.errors.join("\n")}
                 </Typography>
               )}
             </Fieldset>

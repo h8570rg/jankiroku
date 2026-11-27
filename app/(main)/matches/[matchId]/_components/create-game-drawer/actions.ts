@@ -3,39 +3,36 @@
 import { parseSubmission, report } from "@conform-to/react/future";
 import { refresh } from "next/cache";
 import { createGame as createGameData } from "@/lib/data/game";
-import type { Rule } from "@/lib/type";
+import { getMatch } from "@/lib/data/match";
+import { schema } from "@/lib/utils/schema";
 import { calcPlayerScores } from "@/lib/utils/score";
 import { createCreateGameSchema } from "./schema";
 
-export async function createGame(
-  matchId: string,
-  rule: Rule,
-  _prevState: unknown,
-  formData: FormData,
-) {
+/**
+ * @param matchId クライアントで bind した値なので、検証してからルールと参加者をサーバーで取り直す
+ */
+export async function createGame(matchId: string, _prevState: unknown, formData: FormData) {
   const submission = parseSubmission(formData);
 
-  const validatedFields = createCreateGameSchema({
+  if (!schema.matchId.safeParse(matchId).success) {
+    return report(submission, { error: { formErrors: ["無効なリクエストです"] } });
+  }
+  const { rule, players } = await getMatch({ matchId });
+
+  const result = createCreateGameSchema({
     playersCount: rule.playersCount,
     defaultPoints: rule.defaultPoints,
-  }).safeParse({
-    players: submission.payload.players,
-    crackBoxPlayerId: submission.payload.crackBoxPlayerId,
-  });
+    playerIds: players.map(({ id }) => id),
+  }).safeParse(submission.payload);
 
-  if (!validatedFields.success) {
-    return report(submission, {
-      error: { issues: validatedFields.error.issues },
-    });
+  if (!result.success) {
+    return report(submission, { error: { issues: result.error.issues } });
   }
 
   const playerScores = calcPlayerScores({
-    players: validatedFields.data.players.filter((p) => p.points !== undefined) as {
-      id: string;
-      points: number;
-    }[],
+    players: result.data.players,
     rule,
-    crackBoxPlayerId: validatedFields.data.crackBoxPlayerId,
+    crackBoxPlayerId: result.data.crackBoxPlayerId,
   });
 
   await createGameData({
@@ -45,5 +42,5 @@ export async function createGame(
 
   refresh();
 
-  return report(submission, { reset: true });
+  return report(submission, { error: null, reset: true });
 }

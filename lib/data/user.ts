@@ -54,10 +54,19 @@ export async function updateUserProfile({
   displayId: string;
   avatarUrl?: string;
 }): Promise<
-  { success: true; data: UserProfile } | { success: false; error: { code: "DISPLAY_ID_TAKEN" } }
+  | { success: true; data: UserProfile }
+  | { success: false; error: { code: "DISPLAY_ID_TAKEN" | "INVALID_AVATAR_URL" } }
 > {
   const supabase = await createClient();
   const user = await getUser();
+
+  // avatarUrl はクライアントから届く値なので、本人がアップロードした画像の URL だけを受け付ける
+  if (avatarUrl !== undefined) {
+    const { publicUrl } = supabase.storage.from("avatars").getPublicUrl(`${user.id}/avatar`).data;
+    if (typeof avatarUrl !== "string" || avatarUrl.split("?")[0] !== publicUrl) {
+      return { success: false, error: { code: "INVALID_AVATAR_URL" } };
+    }
+  }
 
   const updatedResponse = await supabase
     .from("profiles")

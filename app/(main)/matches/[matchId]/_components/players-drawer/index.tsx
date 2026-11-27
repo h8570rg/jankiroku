@@ -5,10 +5,11 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import type { Player } from "@/lib/type";
-import { createSubmitHandler, withCallbacks } from "@/lib/utils/form";
+import { createSubmitHandler, useForm, withCallbacks } from "@/lib/utils/form";
 import { PlayerSelector } from "../../../_components/player-selector";
 import { CreatePlayerModal } from "../../../_components/player-selector/create-player-modal";
 import { searchPlayers, updateMatchPlayers } from "./actions";
+import { updatePlayersSchema } from "./schema";
 
 export type PlayersDrawerProps = {
   isOpen: boolean;
@@ -31,13 +32,17 @@ export function PlayersDrawer({
   const existingPlayerIds = players.map((p) => p.id);
 
   const [lastResult, formAction, isPending] = useActionState(
-    withCallbacks(updateMatchPlayers.bind(null, matchId, existingPlayerIds), {
+    withCallbacks(updateMatchPlayers.bind(null, matchId), {
       onSuccess() {
         onOpenChange(false);
       },
     }),
     null,
   );
+  const { form, fields } = useForm(updatePlayersSchema, {
+    lastResult,
+    onSubmit: createSubmitHandler(formAction),
+  });
 
   return (
     <Drawer.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
@@ -46,10 +51,10 @@ export function PlayersDrawer({
           <Drawer.Header>
             <Drawer.Heading>プレイヤー選択</Drawer.Heading>
           </Drawer.Header>
-          <Form className="contents" onSubmit={createSubmitHandler(formAction)}>
+          <Form className="contents" {...form.props}>
             <Drawer.Body>
               {selectedPlayers.map((p) => (
-                <input key={p.id} type="hidden" name="playerIds" value={p.id} />
+                <input key={p.id} type="hidden" name={fields.playerIds.name} value={p.id} />
               ))}
               <PlayerSelector
                 friends={friends}
@@ -58,7 +63,7 @@ export function PlayersDrawer({
                 disabledPlayerIds={existingPlayerIds}
                 onNewPlayerRequest={playerCreateModal.open}
                 searchAction={searchPlayers}
-                error={lastResult?.error?.fieldErrors?.playerIds}
+                error={fields.playerIds.errors ?? form.errors}
               />
             </Drawer.Body>
             <Drawer.Footer>

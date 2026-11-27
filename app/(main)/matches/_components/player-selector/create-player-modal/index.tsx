@@ -1,6 +1,5 @@
 "use client";
 
-import { useForm } from "@conform-to/react/future";
 import {
   Description,
   FieldError,
@@ -14,7 +13,7 @@ import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import { NAME_MAX_LENGTH } from "@/lib/config";
 import type { Player } from "@/lib/type";
-import { createSubmitHandler, withCallbacks } from "@/lib/utils/form";
+import { createSubmitHandler, useForm, withCallbacks } from "@/lib/utils/form";
 import { createPlayer } from "./actions";
 import { createPlayerSchema } from "./schema";
 
@@ -52,7 +51,7 @@ export function CreatePlayerModal({
               <TextField
                 variant="secondary"
                 name={fields.name.name}
-                maxLength={NAME_MAX_LENGTH}
+                maxLength={fields.name.maxLength}
                 aria-label="プレイヤー名"
               >
                 <Input placeholder="プレイヤー名を入力" />

@@ -5,20 +5,23 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import type { Player, UserProfile } from "@/lib/type";
-import { createSubmitHandler } from "@/lib/utils/form";
+import { createSubmitHandler, useForm } from "@/lib/utils/form";
 import { PlayerSelector } from "../../player-selector";
 import { CreatePlayerModal } from "../../player-selector/create-player-modal";
-import type { RuleOutput } from "../rule-form/schema";
+import type { RulePayload } from "../rule-form/schema";
 import { createMatch } from "./actions";
+import { createPlayerStepSchema } from "./schema";
 import { searchPlayers } from "./search-players";
 
 export function PlayerForm({
-  ruleData,
+  rulePayload,
+  playersCount,
   userProfile,
   friends,
   onBack,
 }: {
-  ruleData: RuleOutput;
+  rulePayload: RulePayload;
+  playersCount: number;
   userProfile: UserProfile;
   friends: Player[];
   onBack: () => void;
@@ -27,16 +30,20 @@ export function PlayerForm({
   const playerCreateModal = useOverlayState({ defaultOpen: false });
 
   const [lastResult, formAction, isPending] = useActionState(
-    createMatch.bind(null, ruleData),
+    createMatch.bind(null, rulePayload),
     null,
   );
+  const { form, fields } = useForm(createPlayerStepSchema(playersCount), {
+    lastResult,
+    onSubmit: createSubmitHandler(formAction),
+  });
 
   return (
     <>
-      <Form className="contents" onSubmit={createSubmitHandler(formAction)}>
+      <Form className="contents" {...form.props}>
         <Drawer.Body>
           {selectedPlayers.map((p) => (
-            <input key={p.id} type="hidden" name="playerIds" value={p.id} />
+            <input key={p.id} type="hidden" name={fields.playerIds.name} value={p.id} />
           ))}
           <PlayerSelector
             friends={friends}
@@ -45,7 +52,7 @@ export function PlayerForm({
             disabledPlayerIds={[userProfile.id]}
             onNewPlayerRequest={playerCreateModal.open}
             searchAction={searchPlayers}
-            error={lastResult?.error?.fieldErrors?.playerIds}
+            error={fields.playerIds.errors ?? form.errors}
           />
         </Drawer.Body>
         <Drawer.Footer>

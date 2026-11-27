@@ -6,7 +6,7 @@ import { Stepper } from "@/components/stepper";
 import type { Player, UserProfile } from "@/lib/type";
 import { PlayerForm } from "./player-form";
 import { RuleForm } from "./rule-form";
-import type { RuleOutput } from "./rule-form/schema";
+import type { RuleOutput, RulePayload } from "./rule-form/schema";
 
 const steps = [{ title: "ルール設定" }, { title: "プレイヤー選択" }];
 
@@ -22,18 +22,18 @@ export function CreateMatchDrawer({
   friends: Player[];
 }) {
   const [currentStep, setCurrentStep] = useState(0);
-  const [ruleData, setRuleData] = useState<RuleOutput | null>(null);
+  const [rule, setRule] = useState<{ payload: RulePayload; value: RuleOutput } | null>(null);
 
   function handleOpenChange(open: boolean) {
     onOpenChange(open);
     if (!open) {
       setCurrentStep(0);
-      setRuleData(null);
+      setRule(null);
     }
   }
 
-  function handleRuleSubmit(data: RuleOutput) {
-    setRuleData(data);
+  function handleRuleSubmit(submitted: { payload: RulePayload; value: RuleOutput }) {
+    setRule(submitted);
     setCurrentStep(1);
   }
 
@@ -46,9 +46,10 @@ export function CreateMatchDrawer({
             <RuleForm onSubmit={handleRuleSubmit} />
           </div>
           <div className={currentStep === 1 ? "contents" : "hidden"}>
-            {ruleData && (
+            {rule && (
               <PlayerForm
-                ruleData={ruleData}
+                rulePayload={rule.payload}
+                playersCount={rule.value.playersCount}
                 userProfile={userProfile}
                 friends={friends}
                 onBack={() => setCurrentStep(0)}

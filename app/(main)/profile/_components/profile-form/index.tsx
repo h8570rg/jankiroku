@@ -1,14 +1,22 @@
 "use client";
 
-import { useForm } from "@conform-to/react/future";
-import { cn, Description, FieldError, Input, Label, TextField, toast } from "@heroui/react";
+import {
+  cn,
+  Description,
+  ErrorMessage,
+  FieldError,
+  Input,
+  Label,
+  TextField,
+  toast,
+} from "@heroui/react";
 import { useActionState, useState } from "react";
 import { AvatarInput } from "@/components/avatar-input";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import { NAME_MAX_LENGTH } from "@/lib/config";
 import type { UserProfile } from "@/lib/type";
-import { createSubmitHandler, withCallbacks } from "@/lib/utils/form";
+import { createSubmitHandler, useForm, withCallbacks } from "@/lib/utils/form";
 import { updateProfile } from "./actions";
 import { profileUpdateSchema } from "./schema";
 
@@ -19,8 +27,7 @@ export function ProfileForm({
   className?: string;
   userProfile: UserProfile;
 }) {
-  // avatarUrlはformDataに含めず.bind()でserver actionに渡す。
-  // Next.jsはbind引数をサーバー側で暗号化するため、クライアントからの改ざんが不可能。
+  // avatarUrl は .bind() で Server Action に渡す。クライアントから届く値なので、サーバー側で検証している
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(
     userProfile.avatarUrl ?? undefined,
   );
@@ -71,6 +78,7 @@ export function ProfileForm({
           <FieldError />
         </TextField>
       </div>
+      {form.errors && <ErrorMessage>{form.errors}</ErrorMessage>}
       <div className="flex justify-end">
         <Button
           variant="primary"

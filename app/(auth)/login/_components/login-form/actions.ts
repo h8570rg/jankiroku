@@ -15,11 +15,7 @@ export async function requestOtp(_prevState: unknown, formData: FormData) {
   const result = requestOtpSchema.safeParse(submission.payload);
 
   if (!result.success) {
-    return report(submission, {
-      error: {
-        issues: result.error.issues,
-      },
-    });
+    return report(submission, { error: { issues: result.error.issues } });
   }
   const { email } = result.data;
 
