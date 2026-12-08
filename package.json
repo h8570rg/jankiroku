@@ -30,8 +30,8 @@
     "supabase:type": "supabase gen types typescript > lib/database.types.ts"
   },
   "dependencies": {
-    "@conform-to/react": "1.21.3",
-    "@conform-to/zod": "1.21.3",
+    "@conform-to/react": "1.21.4",
+    "@conform-to/zod": "1.21.4",
     "@heroui/react": "3.2.8",
     "@heroui/styles": "3.2.8",
     "@iconify/react": "6.0.5",
