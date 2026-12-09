@@ -1,7 +1,9 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { AVATAR_BUCKET } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import type { User, UserProfile } from "@/lib/type";
+import { toAvatarUrl } from "./avatar";
 
 export async function getUser(): Promise<User> {
   const supabase = await createClient();
@@ -28,7 +30,8 @@ export async function getNullableUserProfile(): Promise<UserProfile | null> {
     id: row.id,
     name: row.name,
     displayId: row.display_id,
-    avatarUrl: row.avatar_url,
+    avatarUrl: toAvatarUrl(supabase, row.avatar_path),
+    avatarPath: row.avatar_path,
     userId: user.id,
   };
 }
@@ -45,26 +48,41 @@ export async function getUserProfile(): Promise<UserProfile> {
   return userProfile;
 }
 
+/**
+ * プロフィールを更新する。`avatarPath` を渡すと差し替え、渡さなければ今の画像のままにする。
+ *
+ * `avatarPath` は本人のフォルダ（`{userId}/`）の中を指す必要がある。
+ * DB の check 制約（profiles_avatar_path_check）でも保証している。
+ * 画像を差し替えたときは、保存の成功後に古いファイルを消す。
+ */
 export async function updateUserProfile({
   name,
   displayId,
-  avatarUrl,
+  avatarPath,
 }: {
   name: string;
   displayId: string;
-  avatarUrl?: string;
+  avatarPath?: string;
 }): Promise<
   { success: true; data: UserProfile } | { success: false; error: { code: "DISPLAY_ID_TAKEN" } }
 > {
   const supabase = await createClient();
   const user = await getUser();
 
+  const currentResponse = await supabase
+    .from("profiles")
+    .select("avatar_path")
+    .eq("id", user.id)
+    .single();
+  if (currentResponse.error) throw currentResponse.error;
+  const previousAvatarPath = currentResponse.data.avatar_path;
+
   const updatedResponse = await supabase
     .from("profiles")
     .update({
       name,
       display_id: displayId,
-      avatar_url: avatarUrl,
+      avatar_path: avatarPath,
     })
     .eq("id", user.id)
     .select()
@@ -80,13 +98,22 @@ export async function updateUserProfile({
     throw new Error("Updated user profile is missing name or display_id");
   }
 
+  if (previousAvatarPath && previousAvatarPath !== row.avatar_path) {
+    // 古いファイルが残っても表示には影響しないので、削除の失敗で保存を失敗扱いにはしない
+    const removeResponse = await supabase.storage.from(AVATAR_BUCKET).remove([previousAvatarPath]);
+    if (removeResponse.error) {
+      console.error("Failed to remove previous avatar", removeResponse.error);
+    }
+  }
+
   return {
     success: true,
     data: {
       id: row.id,
       name: row.name,
       displayId: row.display_id,
-      avatarUrl: row.avatar_url,
+      avatarUrl: toAvatarUrl(supabase, row.avatar_path),
+      avatarPath: row.avatar_path,
       userId: user.id,
     },
   };

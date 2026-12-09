@@ -7,24 +7,34 @@ import { AVATAR_ALLOWED_TYPES, AVATAR_MAX_SIZE } from "@/lib/config";
 import { uploadAvatar } from "@/lib/data/user.client";
 
 type AvatarInputProps = {
-  defaultValue?: string;
-  onUpload?: (url: string) => void;
+  /** アップロードしたファイルのパスを送る hidden 項目の name */
+  name: string;
+  /** 今のアバターのバケット内のパス */
+  defaultPath?: string;
+  /** 今のアバターの表示用 URL */
+  defaultUrl?: string;
+  errors?: string[];
   onUploadingChange?: (isUploading: boolean) => void;
 };
 
 /**
- * ファイル選択時に即座に Supabase Storage へアップロードし、
- * 取得した公開 URL を onUpload コールバックで親に通知するコンポーネント。
+ * ファイル選択時に Supabase Storage へ直接アップロードし、
+ * 得たバケット内のパスを hidden 項目としてフォームに含めるコンポーネント。
  *
- * アップロードはフォーム送信前に完了するが、設計上問題ない。
- * アバターのファイルパスは `{uid}/avatar` 固定で upsert するため、
- * 保存せずにページを離脱しても孤立ファイルは最大 1 ファイル/ユーザーに留まり、
- * 次回アップロード時に自動的に上書きされる。
+ * Server Action の body は既定で 1MB までなので、画像はクライアントから Storage に送る。
+ * アップロードのたびに新しいパスを使うため、保存するまで今のアバターは変わらない。
  */
-export function AvatarInput({ defaultValue, onUpload, onUploadingChange }: AvatarInputProps) {
+export function AvatarInput({
+  name,
+  defaultPath,
+  defaultUrl,
+  errors,
+  onUploadingChange,
+}: AvatarInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | undefined>(undefined);
-  const displayUrl = previewUrl ?? defaultValue;
+  const [uploadedPath, setUploadedPath] = useState<string | undefined>(undefined);
+  const displayUrl = previewUrl ?? defaultUrl;
   const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
@@ -53,11 +63,11 @@ export function AvatarInput({ defaultValue, onUpload, onUploadingChange }: Avata
     setIsUploading(true);
     onUploadingChange?.(true);
     try {
-      const avatarUrl = await uploadAvatar(file);
-      onUpload?.(avatarUrl);
+      setUploadedPath(await uploadAvatar(file));
     } catch {
       toast.danger("画像のアップロードに失敗しました");
       setPreviewUrl(undefined);
+      setUploadedPath(undefined);
     } finally {
       setIsUploading(false);
       onUploadingChange?.(false);
@@ -95,6 +105,12 @@ export function AvatarInput({ defaultValue, onUpload, onUploadingChange }: Avata
         className="sr-only"
         onChange={handleFileChange}
       />
+      <input type="hidden" name={name} value={uploadedPath ?? defaultPath ?? ""} />
+      {errors?.map((error) => (
+        <p key={error} className="text-sm text-danger">
+          {error}
+        </p>
+      ))}
     </div>
   );
 }

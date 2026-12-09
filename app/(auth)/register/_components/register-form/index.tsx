@@ -9,17 +9,13 @@ import { Form } from "@/components/form";
 import { DISPLAY_ID_MAX_LENGTH, DISPLAY_ID_MIN_LENGTH, NAME_MAX_LENGTH } from "@/lib/config";
 import { createSubmitHandler } from "@/lib/utils/form";
 import { updateProfile } from "./actions";
-import { updateProfileSchema } from "./schema";
+import { createUpdateProfileSchema } from "./schema";
 
-export function RegisterForm({ className }: { className?: string }) {
-  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
+export function RegisterForm({ className, userId }: { className?: string; userId: string }) {
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
 
-  const [lastResult, formAction, isPending] = useActionState(
-    updateProfile.bind(null, avatarUrl),
-    null,
-  );
-  const { form, fields } = useForm(updateProfileSchema, {
+  const [lastResult, formAction, isPending] = useActionState(updateProfile, null);
+  const { form, fields } = useForm(createUpdateProfileSchema(userId), {
     lastResult,
     onSubmit: createSubmitHandler(formAction),
   });
@@ -31,7 +27,11 @@ export function RegisterForm({ className }: { className?: string }) {
       {...form.props}
     >
       <div className="flex justify-center">
-        <AvatarInput onUpload={setAvatarUrl} onUploadingChange={setIsAvatarUploading} />
+        <AvatarInput
+          name={fields.avatarPath.name}
+          errors={fields.avatarPath.errors}
+          onUploadingChange={setIsAvatarUploading}
+        />
       </div>
       <div className="space-y-4">
         <TextField name={fields.displayId.name}>

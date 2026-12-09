@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Player } from "@/lib/type";
+import { toAvatarUrl } from "./avatar";
 import { getUser } from "./user";
 
 export async function getFriends(): Promise<Player[]> {
@@ -19,7 +20,7 @@ export async function getFriends(): Promise<Player[]> {
     // Player.name は string。欠落行は表示用に空文字（登録済み想定では通常非 null）
     name: friend.profiles.name ?? "",
     displayId: friend.profiles.display_id,
-    avatarUrl: friend.profiles.avatar_url,
+    avatarUrl: toAvatarUrl(supabase, friend.profiles.avatar_path),
   }));
 }
 

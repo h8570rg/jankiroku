@@ -28,12 +28,14 @@ export type Player = {
  *
  * - `id`: `profiles.id`（`userProfileId`）。登録ユーザーでは `userId` と同じ
  * - `userId`: `auth.users.id`
+ * - `avatarPath`: avatars バケット内のパス（`{userId}/{ファイル名}`）。`avatarUrl` はこれから作った表示用の URL
  */
 export type UserProfile = {
   id: string;
   name: string;
   displayId: string;
   avatarUrl: string | null;
+  avatarPath: string | null;
   userId: string;
 };
 

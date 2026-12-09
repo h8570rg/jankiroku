@@ -10,7 +10,7 @@ import { NAME_MAX_LENGTH } from "@/lib/config";
 import type { UserProfile } from "@/lib/type";
 import { createSubmitHandler, withCallbacks } from "@/lib/utils/form";
 import { updateProfile } from "./actions";
-import { profileUpdateSchema } from "./schema";
+import { createProfileUpdateSchema } from "./schema";
 
 export function ProfileForm({
   className,
@@ -19,15 +19,10 @@ export function ProfileForm({
   className?: string;
   userProfile: UserProfile;
 }) {
-  // avatarUrlはformDataに含めず.bind()でserver actionに渡す。
-  // Next.jsはbind引数をサーバー側で暗号化するため、クライアントからの改ざんが不可能。
-  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(
-    userProfile.avatarUrl ?? undefined,
-  );
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
 
   const [lastResult, formAction, isPending] = useActionState(
-    withCallbacks(updateProfile.bind(null, avatarUrl), {
+    withCallbacks(updateProfile, {
       onSuccess() {
         toast.success("プロフィールを更新しました");
       },
@@ -35,7 +30,7 @@ export function ProfileForm({
     null,
   );
 
-  const { form, fields } = useForm(profileUpdateSchema, {
+  const { form, fields } = useForm(createProfileUpdateSchema(userProfile.userId), {
     lastResult,
     defaultValue: { name: userProfile.name },
     onSubmit: createSubmitHandler(formAction),
@@ -49,8 +44,10 @@ export function ProfileForm({
     >
       <div className="flex justify-center">
         <AvatarInput
-          defaultValue={userProfile.avatarUrl ?? undefined}
-          onUpload={setAvatarUrl}
+          name={fields.avatarPath.name}
+          defaultPath={userProfile.avatarPath ?? undefined}
+          defaultUrl={userProfile.avatarUrl ?? undefined}
+          errors={fields.avatarPath.errors}
           onUploadingChange={setIsAvatarUploading}
         />
       </div>

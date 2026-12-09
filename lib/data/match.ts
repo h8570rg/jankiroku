@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { CalcMethod, Match, Rate } from "@/lib/type";
 import { aggregateMatchPlayerStats } from "@/lib/utils/match";
+import { toAvatarUrl } from "./avatar";
 import { getUser } from "./user";
 
 export async function createMatch({
@@ -89,7 +90,7 @@ export async function getMatch({ matchId }: { matchId: string }): Promise<Match>
   if (matchResult.error) throw matchResult.error;
   const match = matchResult.data;
 
-  return formatMatch(match);
+  return formatMatch(supabase, match);
 }
 
 /**
@@ -125,7 +126,7 @@ export async function getMatches({
 
   if (matchesResponse.error) throw matchesResponse.error;
 
-  return matchesResponse.data.map((row) => formatMatch(row.matches));
+  return matchesResponse.data.map((row) => formatMatch(supabase, row.matches));
 }
 
 export async function addMatchPlayers({
@@ -175,38 +176,41 @@ export async function updateMatchPlayer({
   return;
 }
 
-const formatMatch = (match: {
-  id: string;
-  created_at: string;
-  match_players: {
-    profiles: {
-      id: string;
-      name: string | null;
-      display_id: string | null;
-      avatar_url: string | null;
-      user_id: string | null;
-    };
-    chip_count: number | null;
-  }[];
-  rules: {
-    players_count: number;
-    default_points: number;
-    default_calc_points: number;
-    rate: number;
-    chip_rate: number;
-    crack_box_bonus: number;
-    calc_method: string;
-    incline: string;
-  }[];
-  games: {
+const formatMatch = (
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  match: {
     id: string;
-    game_players: {
-      player_id: string;
-      score: number;
-      rank: number;
+    created_at: string;
+    match_players: {
+      profiles: {
+        id: string;
+        name: string | null;
+        display_id: string | null;
+        avatar_path: string | null;
+        user_id: string | null;
+      };
+      chip_count: number | null;
     }[];
-  }[];
-}): Match => {
+    rules: {
+      players_count: number;
+      default_points: number;
+      default_calc_points: number;
+      rate: number;
+      chip_rate: number;
+      crack_box_bonus: number;
+      calc_method: string;
+      incline: string;
+    }[];
+    games: {
+      id: string;
+      game_players: {
+        player_id: string;
+        score: number;
+        rank: number;
+      }[];
+    }[];
+  },
+): Match => {
   const rule = match.rules[0];
   const incline = rule.incline.split("_").map((value) => Number(value));
   const [incline1, incline2, incline3, incline4] = incline;
@@ -226,7 +230,7 @@ const formatMatch = (match: {
       // Player.name は string。欠落行は表示用に空文字
       name: profiles.name ?? "",
       displayId: profiles.display_id,
-      avatarUrl: profiles.avatar_url,
+      avatarUrl: toAvatarUrl(supabase, profiles.avatar_path),
       chipCount: chip_count,
     })),
     games,

@@ -26,6 +26,12 @@ export const schema = {
     .min(DISPLAY_ID_MIN_LENGTH, `ユーザーIDは${DISPLAY_ID_MIN_LENGTH}文字以上で入力してください`)
     .max(DISPLAY_ID_MAX_LENGTH, `ユーザーIDは${DISPLAY_ID_MAX_LENGTH}文字以内で入力してください`)
     .regex(/^[a-zA-Z0-9]+$/, "ユーザーIDは半角英数字のみで入力してください"),
+  /**
+   * アバター画像の avatars バケット内のパス。本人のフォルダ（`{userId}/`）の中だけを許す。
+   * DB の check 制約でも同じことを保証している。
+   */
+  avatarPath: (userId: string) =>
+    z.string().startsWith(`${userId}/`, "画像をアップロードし直してください").optional(),
   calcMethod: z.enum(calcMethods),
   chipRate: z
     .object({
