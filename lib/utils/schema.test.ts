@@ -84,9 +84,15 @@ describe("ruleSchema", () => {
     );
     expect(messages(result)).toEqual([
       { path: "crackBoxBonus", message: "飛び賞を入力してください" },
-      { path: "defaultPoints", message: "持ち点は1以上で入力してください" },
+      { path: "defaultPoints", message: "持ち点は100以上で入力してください" },
       { path: "defaultCalcPoints", message: "オカは整数で入力してください" },
     ]);
+  });
+
+  it("持ち点は 100 点単位だけを受け付ける", () => {
+    expect(
+      messages(ruleSchema.safeParse(payload({ ...ruleEntries, defaultPoints: "25050" }))),
+    ).toEqual([{ path: "defaultPoints", message: "持ち点は100点単位で入力してください" }]);
   });
 
   it("選択肢にないレートを受け付けない", () => {

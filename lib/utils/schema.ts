@@ -27,7 +27,7 @@ export const { coerceFormValue } = configureCoercion({
   },
 });
 
-/** フォームに出さない値（bind した ID など）の検証に使う */
+/** ID の検証に使う（bind した引数と、フォームの hidden 項目の両方） */
 const id = z.guid();
 
 type ChipRatePreset = (typeof chipRatePresets)[number];
@@ -116,10 +116,11 @@ export const schema = {
     .number("飛び賞を入力してください")
     .int("飛び賞は整数で入力してください")
     .min(0, "飛び賞は0以上で入力してください"),
+  // 結果入力の点数は 100 点単位なので、持ち点も 100 点単位でないと合計を合わせられない
   defaultPoints: z
     .number("持ち点を入力してください")
-    .int("持ち点は整数で入力してください")
-    .positive("持ち点は1以上で入力してください"),
+    .multipleOf(100, "持ち点は100点単位で入力してください")
+    .positive("持ち点は100以上で入力してください"),
   defaultCalcPoints: z
     .number("オカを入力してください")
     .int("オカは整数で入力してください")
