@@ -2,14 +2,8 @@ import { configureForms, type SubmissionResult } from "@conform-to/react/future"
 import { getConstraints } from "@conform-to/zod/v4/future";
 import { startTransition } from "react";
 
-/**
- * アプリ共通の Conform 設定。
- * - 最初の検証は送信時に行い、一度エラーになった項目は入力のたびに検証し直す
- * - schema から maxLength などの制約（`fields.x.maxLength`）を読み取れるようにする
- */
 export const { useForm } = configureForms({
   getConstraints,
-  shouldValidate: "onSubmit",
   shouldRevalidate: "onInput",
 });
 
