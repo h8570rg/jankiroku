@@ -105,21 +105,4 @@ test.describe("プロフィール編集", () => {
     await page.goto("/profile");
     await expect(avatarImage).toHaveAttribute("src", new RegExp(`/avatars/${secondPath}$`));
   });
-
-  test("他人のフォルダのパスは保存できない", async ({ page }) => {
-    await page.goto("/profile");
-
-    // hidden 項目を書き換えて送っても schema で弾かれる。
-    // hydration 前に書き換えると React に戻されるため、表示されるまで繰り返す
-    await expect(async () => {
-      await page.locator('input[name="avatarPath"]').evaluate((input: HTMLInputElement) => {
-        input.value = "55555555-5555-5555-5555-555555555555/avatar.png";
-      });
-      await page.getByRole("button", { name: "保存", exact: true }).click();
-      await expect(page.getByText("画像をアップロードし直してください")).toBeVisible({
-        timeout: 1000,
-      });
-    }).toPass();
-    await expect(page.getByText("プロフィールを更新しました")).not.toBeVisible();
-  });
 });

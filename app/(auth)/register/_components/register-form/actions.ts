@@ -2,14 +2,13 @@
 
 import { parseSubmission, report } from "@conform-to/react/future";
 import { redirect } from "next/navigation";
-import { getUser, updateUserProfile } from "@/lib/data/user";
+import { updateUserProfile } from "@/lib/data/user";
 import { createClient } from "@/lib/supabase/server";
-import { createUpdateProfileSchema } from "./schema";
+import { updateProfileSchema } from "./schema";
 
 export async function updateProfile(_prevState: unknown, formData: FormData) {
   const submission = parseSubmission(formData);
-  const user = await getUser();
-  const result = createUpdateProfileSchema(user.id).safeParse(submission.payload);
+  const result = updateProfileSchema.safeParse(submission.payload);
 
   if (!result.success) {
     return report(submission, {

@@ -9,13 +9,13 @@ import { Form } from "@/components/form";
 import { DISPLAY_ID_MAX_LENGTH, DISPLAY_ID_MIN_LENGTH, NAME_MAX_LENGTH } from "@/lib/config";
 import { createSubmitHandler } from "@/lib/utils/form";
 import { updateProfile } from "./actions";
-import { createUpdateProfileSchema } from "./schema";
+import { updateProfileSchema } from "./schema";
 
-export function RegisterForm({ className, userId }: { className?: string; userId: string }) {
+export function RegisterForm({ className }: { className?: string }) {
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
 
   const [lastResult, formAction, isPending] = useActionState(updateProfile, null);
-  const { form, fields } = useForm(createUpdateProfileSchema(userId), {
+  const { form, fields } = useForm(updateProfileSchema, {
     lastResult,
     onSubmit: createSubmitHandler(formAction),
   });

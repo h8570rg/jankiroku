@@ -10,7 +10,7 @@ import { NAME_MAX_LENGTH } from "@/lib/config";
 import type { UserProfile } from "@/lib/type";
 import { createSubmitHandler, withCallbacks } from "@/lib/utils/form";
 import { updateProfile } from "./actions";
-import { createProfileUpdateSchema } from "./schema";
+import { profileUpdateSchema } from "./schema";
 
 export function ProfileForm({
   className,
@@ -30,7 +30,7 @@ export function ProfileForm({
     null,
   );
 
-  const { form, fields } = useForm(createProfileUpdateSchema(userProfile.userId), {
+  const { form, fields } = useForm(profileUpdateSchema, {
     lastResult,
     defaultValue: { name: userProfile.name },
     onSubmit: createSubmitHandler(formAction),
