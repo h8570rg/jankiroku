@@ -5,14 +5,13 @@ import { CameraIcon, EditIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AVATAR_ALLOWED_TYPES, AVATAR_MAX_SIZE } from "@/lib/config";
 import { uploadAvatar } from "@/lib/data/user.client";
+import { getAvatarUrl } from "@/lib/utils/avatar";
 
 type AvatarInputProps = {
   /** アップロードしたファイルのパスを送る hidden 項目の name */
   name: string;
   /** 今のアバターのバケット内のパス */
   defaultPath?: string;
-  /** 今のアバターの表示用 URL */
-  defaultUrl?: string;
   errors?: string[];
   onUploadingChange?: (isUploading: boolean) => void;
 };
@@ -24,17 +23,11 @@ type AvatarInputProps = {
  * Server Action の body は既定で 1MB までなので、画像はクライアントから Storage に送る。
  * アップロードのたびに新しいパスを使うため、保存するまで今のアバターは変わらない。
  */
-export function AvatarInput({
-  name,
-  defaultPath,
-  defaultUrl,
-  errors,
-  onUploadingChange,
-}: AvatarInputProps) {
+export function AvatarInput({ name, defaultPath, errors, onUploadingChange }: AvatarInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | undefined>(undefined);
   const [uploadedPath, setUploadedPath] = useState<string | undefined>(undefined);
-  const displayUrl = previewUrl ?? defaultUrl;
+  const displayUrl = previewUrl ?? (defaultPath && getAvatarUrl(defaultPath));
   const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {

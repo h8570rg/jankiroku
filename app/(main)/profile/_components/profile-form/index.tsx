@@ -46,7 +46,6 @@ export function ProfileForm({
         <AvatarInput
           name={fields.avatarPath.name}
           defaultPath={userProfile.avatarPath ?? undefined}
-          defaultUrl={userProfile.avatarUrl ?? undefined}
           errors={fields.avatarPath.errors}
           onUploadingChange={setIsAvatarUploading}
         />

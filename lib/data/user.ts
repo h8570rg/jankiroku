@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { AVATAR_BUCKET } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import type { User, UserProfile } from "@/lib/type";
-import { toAvatarUrl } from "./avatar";
 
 export async function getUser(): Promise<User> {
   const supabase = await createClient();
@@ -30,7 +29,6 @@ export async function getNullableUserProfile(): Promise<UserProfile | null> {
     id: row.id,
     name: row.name,
     displayId: row.display_id,
-    avatarUrl: toAvatarUrl(supabase, row.avatar_path),
     avatarPath: row.avatar_path,
     userId: user.id,
   };
@@ -112,7 +110,6 @@ export async function updateUserProfile({
       id: row.id,
       name: row.name,
       displayId: row.display_id,
-      avatarUrl: toAvatarUrl(supabase, row.avatar_path),
       avatarPath: row.avatar_path,
       userId: user.id,
     },

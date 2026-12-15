@@ -1,7 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Player } from "@/lib/type";
-import { toAvatarUrl } from "./avatar";
 import { getUser } from "./user";
 
 /**
@@ -35,7 +34,7 @@ export async function searchPlayers({ text }: { text: string }): Promise<Player[
     // oxlint-disable-next-line typescript/no-non-null-assertion -- name IS NULL を query で除外
     name: row.name!,
     displayId: row.display_id,
-    avatarUrl: toAvatarUrl(supabase, row.avatar_path),
+    avatarPath: row.avatar_path,
   }));
 }
 
@@ -55,6 +54,6 @@ export async function createGuestPlayer({ name }: { name: string }): Promise<Pla
     id: response.data.id,
     name,
     displayId: response.data.display_id,
-    avatarUrl: toAvatarUrl(supabase, response.data.avatar_path),
+    avatarPath: response.data.avatar_path,
   };
 }

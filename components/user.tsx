@@ -5,13 +5,13 @@ import { UserAvatar } from "./user-avatar";
 export type UserProps = ComponentPropsWithoutRef<"div"> & {
   name: string | null;
   displayId: string | null;
-  avatarUrl: string | null;
+  avatarPath: string | null;
 };
 
-export function User({ name, displayId, avatarUrl, className }: UserProps) {
+export function User({ name, displayId, avatarPath, className }: UserProps) {
   return (
     <div className={cn("flex items-center justify-center gap-2 rounded-sm", className)}>
-      <UserAvatar avatarUrl={avatarUrl} name={name} />
+      <UserAvatar avatarPath={avatarPath} name={name} />
       <div className="flex flex-col items-start">
         <Typography type="body-sm" className="text-inherit">
           {name}

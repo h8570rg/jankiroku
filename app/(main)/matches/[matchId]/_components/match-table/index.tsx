@@ -32,7 +32,7 @@ export function MatchTable({ match, className }: { match: Match; className?: str
       id: `player-${i}`,
       name: "",
       displayId: null,
-      avatarUrl: null,
+      avatarPath: null,
       rankCounts: [0],
       averageRank: null,
       totalScore: 0,

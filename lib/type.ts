@@ -9,7 +9,7 @@ export type User = SupabaseUser;
  *
  * - `id`: `profiles.id`
  * - `displayId`: 登録済みなら値あり、ゲストは `null`
- * - `avatarUrl`: 登録済みでアップロード有りなら値あり、未アップロードまたはゲストは `null`
+ * - `avatarPath`: avatars バケット内のパス。未アップロードまたはゲストは `null`。表示用の URL は `getAvatarUrl` で作る
  *
  * 「値なし」は一貫して `null` で表現する (DB NULL と整合)。
  * `UserProfile` は構造的サブタイプとしてここに渡せる。
@@ -18,7 +18,7 @@ export type Player = {
   id: string;
   name: string;
   displayId: string | null;
-  avatarUrl: string | null;
+  avatarPath: string | null;
 };
 
 /**
@@ -28,13 +28,11 @@ export type Player = {
  *
  * - `id`: `profiles.id`（`userProfileId`）。登録ユーザーでは `userId` と同じ
  * - `userId`: `auth.users.id`
- * - `avatarPath`: avatars バケット内のパス（`{userId}/{ファイル名}`）。`avatarUrl` はこれから作った表示用の URL
  */
 export type UserProfile = {
   id: string;
   name: string;
   displayId: string;
-  avatarUrl: string | null;
   avatarPath: string | null;
   userId: string;
 };

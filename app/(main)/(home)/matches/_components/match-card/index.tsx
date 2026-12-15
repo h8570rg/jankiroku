@@ -24,7 +24,7 @@ export function MatchCard({ match, userProfileId }: { match: Match; userProfileI
             {match.players.map((player) => (
               <UserAvatar
                 key={player.id}
-                avatarUrl={player.avatarUrl}
+                avatarPath={player.avatarPath}
                 name={player.name}
                 size="sm"
               />
