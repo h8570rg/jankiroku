@@ -82,7 +82,7 @@ test.describe("プロフィール編集", () => {
 
     // 1 回目: 本人のフォルダの新しいパスにアップロードされる
     const firstPath = await uploadAvatar(page);
-    expect(firstPath).toMatch(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.png$/);
+    expect(firstPath).toMatch(/^[0-9a-f-]{36}\/[0-9a-f-]{36}$/);
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.getByText("プロフィールを更新しました")).toBeVisible();
 

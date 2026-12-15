@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { AVATAR_BUCKET } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import type { User, UserProfile } from "@/lib/type";
@@ -51,7 +52,7 @@ export async function getUserProfile(): Promise<UserProfile> {
  *
  * `avatarPath` は本人のフォルダ（`{userId}/`）の中を指す必要がある。
  * DB の check 制約（profiles_avatar_path_check）でも保証している。
- * 画像を差し替えたときは、保存の成功後に古いファイルを消す。
+ * 画像を差し替えたときは、保存を待たせないよう、応答を返したあとに古いファイルを消す。
  */
 export async function updateUserProfile({
   name,
@@ -97,11 +98,13 @@ export async function updateUserProfile({
   }
 
   if (previousAvatarPath && previousAvatarPath !== row.avatar_path) {
-    // 古いファイルが残っても表示には影響しないので、削除の失敗で保存を失敗扱いにはしない
-    const removeResponse = await supabase.storage.from(AVATAR_BUCKET).remove([previousAvatarPath]);
-    if (removeResponse.error) {
-      console.error("Failed to remove previous avatar", removeResponse.error);
-    }
+    // after は再試行されないが、古いファイルが残っても表示には影響しない
+    after(async () => {
+      const { error } = await supabase.storage.from(AVATAR_BUCKET).remove([previousAvatarPath]);
+      if (error) {
+        console.error("Failed to remove previous avatar", error);
+      }
+    });
   }
 
   return {

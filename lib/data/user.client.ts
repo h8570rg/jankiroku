@@ -1,12 +1,6 @@
 import { AVATAR_BUCKET } from "@/lib/config";
 import { createClient } from "@/lib/supabase/client";
 
-const AVATAR_EXTENSIONS: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
-
 /**
  * アバター画像を avatars バケットにアップロードし、バケット内のパスを返す。
  *
@@ -15,7 +9,7 @@ const AVATAR_EXTENSIONS: Record<string, string> = {
  * 保存前に今のアバターが差し替わってしまうため。
  * 古いファイルはプロフィールの保存が成功したときにサーバー側で消す。
  *
- * @see https://supabase.com/docs/guides/storage/cdn/fundamentals#cache-eviction
+ * @see https://supabase.com/docs/guides/storage/cdn/smart-cdn#cache-eviction
  */
 export async function uploadAvatar(file: File): Promise<string> {
   const supabase = createClient();
@@ -23,12 +17,9 @@ export async function uploadAvatar(file: File): Promise<string> {
   if (userResponse.error) throw userResponse.error;
   const user = userResponse.data.user;
 
-  const extension = AVATAR_EXTENSIONS[file.type];
-  const path = `${user.id}/${crypto.randomUUID()}${extension ? `.${extension}` : ""}`;
+  const path = `${user.id}/${crypto.randomUUID()}`;
 
-  const { error } = await supabase.storage
-    .from(AVATAR_BUCKET)
-    .upload(path, file, { contentType: file.type });
+  const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file);
   if (error) throw error;
 
   return path;
