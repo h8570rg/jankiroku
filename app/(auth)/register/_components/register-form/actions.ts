@@ -6,11 +6,7 @@ import { updateUserProfile } from "@/lib/data/user";
 import { createClient } from "@/lib/supabase/server";
 import { updateProfileSchema } from "./schema";
 
-export async function updateProfile(
-  avatarUrl: string | undefined,
-  _prevState: unknown,
-  formData: FormData,
-) {
+export async function updateProfile(_prevState: unknown, formData: FormData) {
   const submission = parseSubmission(formData);
   const result = updateProfileSchema.safeParse(submission.payload);
 
@@ -21,12 +17,12 @@ export async function updateProfile(
       },
     });
   }
-  const { name, displayId } = result.data;
+  const { name, displayId, avatarPath } = result.data;
 
   const updateResult = await updateUserProfile({
     name,
     displayId,
-    avatarUrl,
+    avatarPath,
   });
 
   if (!updateResult.success) {

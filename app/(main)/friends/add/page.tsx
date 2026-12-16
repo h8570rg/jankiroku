@@ -54,9 +54,9 @@ async function SearchResults({ query }: { query: string }) {
 
   return (
     <ul className="mt-1">
-      {players.map(({ id, name, displayId, avatarUrl }) => (
+      {players.map(({ id, name, displayId, avatarPath }) => (
         <li key={id} className="flex items-center justify-between py-2">
-          <User name={name} displayId={displayId} avatarUrl={avatarUrl} />
+          <User name={name} displayId={displayId} avatarPath={avatarPath} />
           {friendIds.has(id) ? (
             <div className="w-16 text-center text-xs text-muted">追加済み</div>
           ) : (

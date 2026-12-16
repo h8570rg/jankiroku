@@ -26,6 +26,7 @@ export const schema = {
     .min(DISPLAY_ID_MIN_LENGTH, `ユーザーIDは${DISPLAY_ID_MIN_LENGTH}文字以上で入力してください`)
     .max(DISPLAY_ID_MAX_LENGTH, `ユーザーIDは${DISPLAY_ID_MAX_LENGTH}文字以内で入力してください`)
     .regex(/^[a-zA-Z0-9]+$/, "ユーザーIDは半角英数字のみで入力してください"),
+  avatarPath: z.string().optional(),
   calcMethod: z.enum(calcMethods),
   chipRate: z
     .object({

@@ -5,14 +5,7 @@ import { refresh } from "next/cache";
 import { getUserProfile, updateUserProfile } from "@/lib/data/user";
 import { profileUpdateSchema } from "./schema";
 
-export async function updateProfile(
-  // avatarUrlはformDataではなく.bind()で渡す。
-  // Next.jsはbindされた引数をサーバー側で暗号化するため、
-  // クライアントからの読み取り・改ざんが不可能。
-  avatarUrl: string | undefined,
-  _prevState: unknown,
-  formData: FormData,
-) {
+export async function updateProfile(_prevState: unknown, formData: FormData) {
   const submission = parseSubmission(formData);
   const result = profileUpdateSchema.safeParse(submission.payload);
 
@@ -23,7 +16,7 @@ export async function updateProfile(
       },
     });
   }
-  const { name } = result.data;
+  const { name, avatarPath } = result.data;
 
   const userProfile = await getUserProfile();
   if (!userProfile.displayId) {
@@ -35,7 +28,7 @@ export async function updateProfile(
   const updateResult = await updateUserProfile({
     name,
     displayId: userProfile.displayId,
-    avatarUrl,
+    avatarPath,
   });
 
   if (!updateResult.success) {

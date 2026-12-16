@@ -19,15 +19,10 @@ export function ProfileForm({
   className?: string;
   userProfile: UserProfile;
 }) {
-  // avatarUrlはformDataに含めず.bind()でserver actionに渡す。
-  // Next.jsはbind引数をサーバー側で暗号化するため、クライアントからの改ざんが不可能。
-  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(
-    userProfile.avatarUrl ?? undefined,
-  );
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
 
   const [lastResult, formAction, isPending] = useActionState(
-    withCallbacks(updateProfile.bind(null, avatarUrl), {
+    withCallbacks(updateProfile, {
       onSuccess() {
         toast.success("プロフィールを更新しました");
       },
@@ -49,8 +44,9 @@ export function ProfileForm({
     >
       <div className="flex justify-center">
         <AvatarInput
-          defaultValue={userProfile.avatarUrl ?? undefined}
-          onUpload={setAvatarUrl}
+          name={fields.avatarPath.name}
+          defaultPath={userProfile.avatarPath ?? undefined}
+          errors={fields.avatarPath.errors}
           onUploadingChange={setIsAvatarUploading}
         />
       </div>

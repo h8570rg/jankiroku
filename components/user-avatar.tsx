@@ -1,18 +1,19 @@
 import { Avatar, type AvatarProps } from "@heroui/react";
 import { UserRound } from "lucide-react";
+import { getAvatarUrl } from "@/lib/utils/avatar";
 
 export function UserAvatar({
-  avatarUrl,
+  avatarPath,
   name,
   ...avatarProps
 }: {
-  avatarUrl: string | null;
+  avatarPath: string | null;
   name: string | null;
 } & AvatarProps) {
   return (
     <Avatar {...avatarProps}>
-      {avatarUrl ? (
-        <Avatar.Image src={avatarUrl} alt={name ?? "匿名ユーザー"} />
+      {avatarPath ? (
+        <Avatar.Image src={getAvatarUrl(avatarPath)} alt={name ?? "匿名ユーザー"} />
       ) : (
         <Avatar.Fallback>
           <UserRound />

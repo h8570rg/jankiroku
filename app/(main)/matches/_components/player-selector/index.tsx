@@ -21,7 +21,7 @@ import type { Player } from "@/lib/type";
 function PlayerListBoxItem({ player, isSelected }: { player: Player; isSelected: boolean }) {
   return (
     <ListBox.Item id={player.id} textValue={player.name}>
-      <UserAvatar avatarUrl={player.avatarUrl} name={player.name} size="sm" />
+      <UserAvatar avatarPath={player.avatarPath} name={player.name} size="sm" />
       <div className="flex flex-col">
         <div className="flex items-center gap-1">
           <Label>{player.name}</Label>
@@ -106,7 +106,7 @@ export function PlayerSelector({
                   className="flex w-12 shrink-0 animate-in flex-col items-center gap-0.5 fade-in"
                 >
                   <div className="relative w-fit">
-                    <UserAvatar avatarUrl={player.avatarUrl} name={player.name} size="md" />
+                    <UserAvatar avatarPath={player.avatarPath} name={player.name} size="md" />
                     {!disabledPlayerIds.includes(player.id) && (
                       <CloseButton
                         className="absolute -top-1 -right-1 size-4 rounded-full ring ring-segment *:size-3"
