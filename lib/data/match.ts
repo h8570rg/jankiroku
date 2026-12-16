@@ -183,7 +183,7 @@ const formatMatch = (match: {
       id: string;
       name: string | null;
       display_id: string | null;
-      avatar_url: string | null;
+      avatar_path: string | null;
       user_id: string | null;
     };
     chip_count: number | null;
@@ -226,7 +226,7 @@ const formatMatch = (match: {
       // Player.name は string。欠落行は表示用に空文字
       name: profiles.name ?? "",
       displayId: profiles.display_id,
-      avatarUrl: profiles.avatar_url,
+      avatarPath: profiles.avatar_path,
       chipCount: chip_count,
     })),
     games,

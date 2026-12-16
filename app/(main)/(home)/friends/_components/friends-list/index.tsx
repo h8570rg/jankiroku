@@ -45,7 +45,7 @@ export function FriendsList({ friends }: { friends: Player[] }) {
       <ul className="space-y-1">
         {filteredFriends.map((friend) => (
           <li className="flex items-center justify-between py-1" key={friend.id}>
-            <User name={friend.name} displayId={friend.displayId} avatarUrl={friend.avatarUrl} />
+            <User name={friend.name} displayId={friend.displayId} avatarPath={friend.avatarPath} />
             <FriendMenu profileId={friend.id} />
           </li>
         ))}

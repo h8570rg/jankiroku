@@ -203,7 +203,7 @@ export type Database = {
       }
       profiles: {
         Row: {
-          avatar_url: string | null
+          avatar_path: string | null
           created_by: string | null
           display_id: string | null
           id: string
@@ -211,7 +211,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
-          avatar_url?: string | null
+          avatar_path?: string | null
           created_by?: string | null
           display_id?: string | null
           id?: string
@@ -219,7 +219,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
-          avatar_url?: string | null
+          avatar_path?: string | null
           created_by?: string | null
           display_id?: string | null
           id?: string

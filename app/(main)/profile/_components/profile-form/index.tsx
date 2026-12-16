@@ -27,14 +27,10 @@ export function ProfileForm({
   className?: string;
   userProfile: UserProfile;
 }) {
-  // avatarUrl は .bind() で Server Action に渡す。クライアントから届く値なので、サーバー側で検証している
-  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(
-    userProfile.avatarUrl ?? undefined,
-  );
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
 
   const [lastResult, formAction, isPending] = useActionState(
-    withCallbacks(updateProfile.bind(null, avatarUrl), {
+    withCallbacks(updateProfile, {
       onSuccess() {
         toast.success("プロフィールを更新しました");
       },
@@ -56,8 +52,9 @@ export function ProfileForm({
     >
       <div className="flex justify-center">
         <AvatarInput
-          defaultValue={userProfile.avatarUrl ?? undefined}
-          onUpload={setAvatarUrl}
+          name={fields.avatarPath.name}
+          defaultPath={userProfile.avatarPath ?? undefined}
+          errors={fields.avatarPath.errors}
           onUploadingChange={setIsAvatarUploading}
         />
       </div>

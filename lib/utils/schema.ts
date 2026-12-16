@@ -95,6 +95,7 @@ export const schema = {
     .refine((ids) => new Set(ids).size === ids.length, "同じプレイヤーが重複しています"),
   rate: z.literal(rates, "レートを選択してください"),
   calcMethod: z.enum(calcMethods, "計算方法を選択してください"),
+  avatarPath: z.string().optional(),
   chipRate: z
     .discriminatedUnion("preset", [
       z.object({ preset: z.enum(fixedChipRatePresets, "チップを選択してください") }),

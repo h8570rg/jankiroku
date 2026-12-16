@@ -11,13 +11,9 @@ import { updateProfile } from "./actions";
 import { updateProfileSchema } from "./schema";
 
 export function RegisterForm({ className }: { className?: string }) {
-  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
 
-  const [lastResult, formAction, isPending] = useActionState(
-    updateProfile.bind(null, avatarUrl),
-    null,
-  );
+  const [lastResult, formAction, isPending] = useActionState(updateProfile, null);
   const { form, fields } = useForm(updateProfileSchema, {
     lastResult,
     onSubmit: createSubmitHandler(formAction),
@@ -30,7 +26,11 @@ export function RegisterForm({ className }: { className?: string }) {
       {...form.props}
     >
       <div className="flex justify-center">
-        <AvatarInput onUpload={setAvatarUrl} onUploadingChange={setIsAvatarUploading} />
+        <AvatarInput
+          name={fields.avatarPath.name}
+          errors={fields.avatarPath.errors}
+          onUploadingChange={setIsAvatarUploading}
+        />
       </div>
       <div className="space-y-4">
         <TextField name={fields.displayId.name}>

@@ -19,7 +19,7 @@ export async function getFriends(): Promise<Player[]> {
     // Player.name は string。欠落行は表示用に空文字（登録済み想定では通常非 null）
     name: friend.profiles.name ?? "",
     displayId: friend.profiles.display_id,
-    avatarUrl: friend.profiles.avatar_url,
+    avatarPath: friend.profiles.avatar_path,
   }));
 }
 

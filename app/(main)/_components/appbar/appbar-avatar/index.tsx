@@ -12,12 +12,12 @@ export async function AppbarAvatar() {
   return (
     <Dropdown>
       <Dropdown.Trigger className="rounded-full" aria-label="プロフィールメニュー">
-        <UserAvatar avatarUrl={userProfile.avatarUrl} name={userProfile.name} size="sm" />
+        <UserAvatar avatarPath={userProfile.avatarPath} name={userProfile.name} size="sm" />
       </Dropdown.Trigger>
       <Dropdown.Popover className="min-w-60">
         <div className="px-3 pt-3 pb-1">
           <div className="flex items-center gap-2">
-            <UserAvatar avatarUrl={userProfile.avatarUrl} name={userProfile.name} />
+            <UserAvatar avatarPath={userProfile.avatarPath} name={userProfile.name} />
             <div className="flex flex-col gap-0">
               <Typography type="body-sm" className="leading-5 font-medium">
                 {userProfile.name}
