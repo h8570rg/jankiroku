@@ -29,12 +29,6 @@ export const ruleSchema = coerceFormValue(
 export type RuleInput = z.input<typeof ruleSchema>;
 export type RuleOutput = z.output<typeof ruleSchema>;
 
-/**
- * ルール設定フォームで送信された値（検証前）。
- * 次のステップの Server Action に渡し、サーバー側で ruleSchema により検証し直す。
- */
-export type RulePayload = Record<string, unknown>;
-
 export const playersCount4DefaultValues = {
   playersCount: "4",
   incline: { presets: "0_0_0_0" },

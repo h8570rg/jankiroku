@@ -4,44 +4,20 @@ import { parseSubmission, report } from "@conform-to/react/future";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createMatch as createMatchData } from "@/lib/data/match";
-import { getUserProfile } from "@/lib/data/user";
-import { type RulePayload, ruleSchema } from "../rule-form/schema";
+import type { RuleOutput } from "../rule-form/schema";
 import { createPlayerStepSchema } from "./schema";
 
-/**
- * @param rulePayload 前のステップで入力したルール。クライアントで bind した値なので、ここで検証し直す
- */
-export async function createMatch(
-  rulePayload: RulePayload,
-  _prevState: unknown,
-  formData: FormData,
-) {
+export async function createMatch(ruleData: RuleOutput, _prevState: unknown, formData: FormData) {
   const submission = parseSubmission(formData);
-
-  const rule = ruleSchema.safeParse(rulePayload);
-  if (!rule.success) {
-    return report(submission, {
-      error: {
-        formErrors: ["ルールの設定が正しくありません。前のステップに戻って確認してください"],
-      },
-    });
-  }
-
-  const result = createPlayerStepSchema(rule.data.playersCount).safeParse(submission.payload);
+  const result = createPlayerStepSchema(ruleData.playersCount).safeParse(submission.payload);
   if (!result.success) {
-    return report(submission, { error: { issues: result.error.issues } });
-  }
-
-  // 作成者は必ず参加する（画面でも外せないようにしている）
-  const userProfile = await getUserProfile();
-  if (!result.data.playerIds.includes(userProfile.id)) {
     return report(submission, {
-      error: { fieldErrors: { playerIds: ["自分を参加者に含めてください"] } },
+      error: { issues: result.error.issues },
     });
   }
 
   const { id } = await createMatchData({
-    ...rule.data,
+    ...ruleData,
     playerIds: result.data.playerIds,
   });
 

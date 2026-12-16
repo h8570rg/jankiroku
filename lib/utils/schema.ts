@@ -13,9 +13,6 @@ import {
   rates,
 } from "@/lib/config";
 
-// 個別にメッセージを書いていない検証（enum の範囲外など）も日本語で出す
-z.config(z.locales.ja());
-
 /**
  * フォームの値を schema の型に合わせて変換する。
  * 前後の空白は取り除き、空白だけの入力は未入力（undefined）として扱う。
@@ -27,22 +24,12 @@ export const { coerceFormValue } = configureCoercion({
   },
 });
 
-/** ID の検証に使う（bind した引数と、フォームの hidden 項目の両方） */
-const id = z.guid();
-
-type ChipRatePreset = (typeof chipRatePresets)[number];
-const fixedChipRatePresets = chipRatePresets.filter(
-  (preset): preset is Exclude<ChipRatePreset, "custom"> => preset !== "custom",
-) as [Exclude<ChipRatePreset, "custom">, ...Exclude<ChipRatePreset, "custom">[]];
-
-const inclineValue = z.number("ウマを入力してください").int("ウマは整数で入力してください");
-
 /**
  * ウマ。カスタムを選んだときだけ各着順の値を必須にする（三麻は 3 着まで）。
  * 出力は DB に保存する "1着_2着_3着_4着" 形式の文字列。
  */
 function inclineSchema(presets: readonly string[], playersCount: 3 | 4) {
-  const fixedPresets = presets.filter((preset) => preset !== "custom") as [string, ...string[]];
+  const inclineValue = z.number("ウマを入力してください").int("ウマは整数で入力してください");
   const custom = z.object({
     incline1: inclineValue,
     incline2: inclineValue,
@@ -53,7 +40,7 @@ function inclineSchema(presets: readonly string[], playersCount: 3 | 4) {
 
   return z
     .discriminatedUnion("presets", [
-      z.object({ presets: z.enum(fixedPresets, "ウマを選択してください") }),
+      z.object({ presets: z.enum(presets).exclude(["custom"]) }),
       z.object({
         presets: z.literal("custom"),
         custom: custom.refine(
@@ -87,18 +74,13 @@ export const schema = {
     .min(DISPLAY_ID_MIN_LENGTH, `ユーザーIDは${DISPLAY_ID_MIN_LENGTH}文字以上で入力してください`)
     .max(DISPLAY_ID_MAX_LENGTH, `ユーザーIDは${DISPLAY_ID_MAX_LENGTH}文字以内で入力してください`)
     .regex(/^[a-zA-Z0-9]+$/, "ユーザーIDは半角英数字のみで入力してください"),
-  matchId: id,
-  playerId: id,
-  /** 同じプレイヤーを重複して選べないようにする */
-  playerIds: z
-    .array(id)
-    .refine((ids) => new Set(ids).size === ids.length, "同じプレイヤーが重複しています"),
-  rate: z.literal(rates, "レートを選択してください"),
-  calcMethod: z.enum(calcMethods, "計算方法を選択してください"),
+  playerId: z.guid(),
+  rate: z.literal(rates),
+  calcMethod: z.enum(calcMethods),
   avatarPath: z.string().optional(),
   chipRate: z
     .discriminatedUnion("preset", [
-      z.object({ preset: z.enum(fixedChipRatePresets, "チップを選択してください") }),
+      z.object({ preset: z.enum(chipRatePresets).exclude(["custom"]) }),
       z.object({
         preset: z.literal("custom"),
         custom: z

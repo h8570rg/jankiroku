@@ -8,20 +8,18 @@ import type { Player, UserProfile } from "@/lib/type";
 import { createSubmitHandler, useForm } from "@/lib/utils/form";
 import { PlayerSelector } from "../../player-selector";
 import { CreatePlayerModal } from "../../player-selector/create-player-modal";
-import type { RulePayload } from "../rule-form/schema";
+import type { RuleOutput } from "../rule-form/schema";
 import { createMatch } from "./actions";
 import { createPlayerStepSchema } from "./schema";
 import { searchPlayers } from "./search-players";
 
 export function PlayerForm({
-  rulePayload,
-  playersCount,
+  ruleData,
   userProfile,
   friends,
   onBack,
 }: {
-  rulePayload: RulePayload;
-  playersCount: number;
+  ruleData: RuleOutput;
   userProfile: UserProfile;
   friends: Player[];
   onBack: () => void;
@@ -30,10 +28,10 @@ export function PlayerForm({
   const playerCreateModal = useOverlayState({ defaultOpen: false });
 
   const [lastResult, formAction, isPending] = useActionState(
-    createMatch.bind(null, rulePayload),
+    createMatch.bind(null, ruleData),
     null,
   );
-  const { form, fields } = useForm(createPlayerStepSchema(playersCount), {
+  const { form, fields } = useForm(createPlayerStepSchema(ruleData.playersCount), {
     lastResult,
     onSubmit: createSubmitHandler(formAction),
   });
@@ -52,7 +50,7 @@ export function PlayerForm({
             disabledPlayerIds={[userProfile.id]}
             onNewPlayerRequest={playerCreateModal.open}
             searchAction={searchPlayers}
-            error={fields.playerIds.errors ?? form.errors}
+            error={fields.playerIds.errors}
           />
         </Drawer.Body>
         <Drawer.Footer>

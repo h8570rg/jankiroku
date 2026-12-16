@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  cn,
-  Description,
-  ErrorMessage,
-  FieldError,
-  Input,
-  Label,
-  TextField,
-  toast,
-} from "@heroui/react";
+import { cn, Description, FieldError, Input, Label, TextField, toast } from "@heroui/react";
 import { useActionState, useState } from "react";
 import { AvatarInput } from "@/components/avatar-input";
 import { Button } from "@/components/button";
@@ -75,7 +66,6 @@ export function ProfileForm({
           <FieldError />
         </TextField>
       </div>
-      {form.errors && <ErrorMessage>{form.errors}</ErrorMessage>}
       <div className="flex justify-end">
         <Button
           variant="primary"

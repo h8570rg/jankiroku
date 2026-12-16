@@ -1,6 +1,6 @@
 "use client";
 
-import { getFieldValue, parseSubmission, useFormData } from "@conform-to/react/future";
+import { getFieldValue, useFormData } from "@conform-to/react/future";
 import {
   cn,
   Description,
@@ -42,23 +42,15 @@ import {
   playersCount3DefaultValues,
   playersCount4DefaultValues,
   type RuleOutput,
-  type RulePayload,
   ruleSchema,
 } from "./schema";
 
-/**
- * 送信は次のステップに進むだけ。サーバーでも検証し直せるよう、検証前の値（payload）も渡す
- */
-export function RuleForm({
-  onSubmit,
-}: {
-  onSubmit: (rule: { payload: RulePayload; value: RuleOutput }) => void;
-}) {
+export function RuleForm({ onSubmit }: { onSubmit: (ruleData: RuleOutput) => void }) {
   const { form, fields, intent } = useForm(ruleSchema, {
     defaultValue: playersCount4DefaultValues,
-    onSubmit(event, { formData, value }) {
+    onSubmit(event, { value }) {
       event.preventDefault();
-      onSubmit({ payload: parseSubmission(formData).payload, value });
+      onSubmit(value);
     },
   });
 

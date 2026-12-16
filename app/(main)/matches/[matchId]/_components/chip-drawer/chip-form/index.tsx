@@ -8,7 +8,7 @@ import { Form } from "@/components/form";
 import type { Match } from "@/lib/type";
 import { createSubmitHandler, useForm, withCallbacks } from "@/lib/utils/form";
 import { addChip } from "./actions";
-import { createAddChipSchema } from "./schema";
+import { addChipSchema } from "./schema";
 
 export function ChipForm({
   match,
@@ -27,38 +27,34 @@ export function ChipForm({
     }),
     null,
   );
-  const { form, fields, intent } = useForm(
-    createAddChipSchema({ playerIds: players.map(({ id }) => id) }),
-    {
-      lastResult,
-      onSubmit: createSubmitHandler(formAction),
-      defaultValue: {
-        playerChip: players.map((p) => ({
-          playerId: p.id,
-          chipCount: p.chipCount ?? undefined,
-        })),
-      },
+  const { form, fields, intent } = useForm(addChipSchema, {
+    lastResult,
+    onSubmit: createSubmitHandler(formAction),
+    defaultValue: {
+      playerChip: players.map((p) => ({
+        playerId: p.id,
+        chipCount: p.chipCount,
+      })),
     },
-  );
+  });
 
-  const playerChipListFields = fields.playerChip.getFieldList();
+  const playerChips =
+    useFormData(form.id, (formData) =>
+      getFieldValue(formData, fields.playerChip.name, {
+        type: "object",
+        array: true,
+      }),
+    ) ?? [];
 
   // 入力中の枚数（未入力は undefined）
-  const chipCounts = useFormData(
-    form.id,
-    (formData) =>
-      playerChipListFields.map((item) => {
-        const value = getFieldValue(formData, item.getFieldset().chipCount.name, {
-          type: "string",
-          optional: true,
-        });
-        return value === undefined || value === "" ? undefined : Number(value);
-      }),
-    { fallback: [] },
+  const chipCounts = playerChips.map(({ chipCount }) =>
+    chipCount ? Number(chipCount) : undefined,
   );
-  const totalChipCount = chipCounts.reduce<number>((sum, v) => sum + (v ?? 0), 0);
-  const filledCount = chipCounts.filter((v) => v !== undefined).length;
-  const isAutoFillAvailable = filledCount === players.length - 1;
+  const filledChipCounts = chipCounts.filter((v) => v !== undefined);
+  const totalChipCount = filledChipCounts.reduce((sum, v) => sum + v, 0);
+  const isAutoFillAvailable = filledChipCounts.length === players.length - 1;
+
+  const playerChipListFields = fields.playerChip.getFieldList();
 
   return (
     <Form className="contents" validationErrors={form.fieldErrors} {...form.props}>

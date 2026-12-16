@@ -78,6 +78,42 @@ test.describe("ゲーム作成 - ルール設定", () => {
     await expect(dialog.getByText("ウマを入力してください")).toBeVisible();
   });
 
+  test("ウマ カスタム: すべて空欄なら着順ごとにエラー", async ({ page }) => {
+    await openCreateMatchDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+
+    await dialog.locator("label", { hasText: "カスタム" }).nth(0).click();
+
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    await expect(dialog.getByText("ウマを入力してください")).toHaveCount(4);
+  });
+
+  test("ウマ カスタム: 三麻では3着までの入力で次へ進める", async ({ page }) => {
+    await openCreateMatchDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+
+    await dialog.locator("label", { hasText: "三麻" }).click();
+    await dialog.locator("label", { hasText: "カスタム" }).nth(0).click();
+    await expect(dialog.getByRole("spinbutton", { name: "4着" })).not.toBeVisible();
+
+    await dialog.getByRole("spinbutton", { name: "1着" }).fill("15");
+    await dialog.getByRole("spinbutton", { name: "2着" }).fill("-5");
+    await dialog.getByRole("spinbutton", { name: "3着" }).fill("-10");
+
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    await expect(dialog.getByRole("button", { name: "ゲーム開始" })).toBeVisible();
+  });
+
+  test("チップ カスタム: 空欄だとエラー", async ({ page }) => {
+    await openCreateMatchDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+
+    await dialog.locator("label", { hasText: "カスタム" }).nth(1).click();
+
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    await expect(dialog.getByText("チップレートを入力してください")).toBeVisible();
+  });
+
   test("チップ カスタム: 負数だとエラー", async ({ page }) => {
     await openCreateMatchDrawer(page);
     const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
@@ -102,6 +138,23 @@ test.describe("ゲーム作成 - ルール設定", () => {
     await expect(dialog.getByRole("spinbutton", { name: "持ち点" })).toHaveValue("25000");
     await expect(dialog.getByRole("spinbutton", { name: "オカ" })).toHaveValue("30000");
   });
+
+  for (const { value, message } of [
+    { value: "", message: "持ち点を入力してください" },
+    { value: "25050", message: "持ち点は100点単位で入力してください" },
+    { value: "0", message: "持ち点は100以上で入力してください" },
+  ]) {
+    test(`持ち点を「${value || "空欄"}」にすると「${message}」`, async ({ page }) => {
+      await openCreateMatchDrawer(page);
+      const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+
+      await dialog.getByRole("button", { name: "詳細設定" }).click();
+      await dialog.getByRole("spinbutton", { name: "持ち点" }).fill(value);
+
+      await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+      await expect(dialog.getByText(message)).toBeVisible();
+    });
+  }
 
   test("三麻に切り替えると持ち点のデフォルトが35000になる", async ({ page }) => {
     await openCreateMatchDrawer(page);

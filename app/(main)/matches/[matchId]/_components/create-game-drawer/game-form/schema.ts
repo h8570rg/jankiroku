@@ -1,48 +1,30 @@
 import { z } from "zod";
 import { coerceFormValue, schema } from "@/lib/utils/schema";
 
-/**
- * @param playerIds 成績表の参加者。これ以外のプレイヤーの点数は受け付けない
- */
 export const createCreateGameSchema = ({
   playersCount,
   defaultPoints,
-  playerIds,
 }: {
   playersCount: number;
   defaultPoints: number;
-  playerIds: string[];
-}) => {
-  const participantId = schema.playerId.refine(
-    (id) => playerIds.includes(id),
-    "成績表に参加していないプレイヤーです",
-  );
-
-  return coerceFormValue(
+}) =>
+  coerceFormValue(
     z
       .object({
         // 点数を入力した人だけを残す（未入力の参加者はこの半荘に出ていない）
         players: z
           .array(
             z.object({
-              id: participantId,
+              id: schema.playerId,
               points: schema.points.optional(),
             }),
           )
           .transform((players) =>
-            players.flatMap(({ id, points }) => (points === undefined ? [] : [{ id, points }])),
+            players.filter(
+              (player): player is { id: string; points: number } => player.points !== undefined,
+            ),
           ),
-        crackBoxPlayerId: participantId.optional(),
-      })
-      .superRefine(({ players }, ctx) => {
-        const ids = players.map(({ id }) => id);
-        if (new Set(ids).size !== ids.length) {
-          ctx.addIssue({
-            code: "custom",
-            message: "同じプレイヤーが重複しています",
-            path: ["players"],
-          });
-        }
+        crackBoxPlayerId: schema.playerId.optional(),
       })
       .superRefine(({ players }, ctx) => {
         if (players.length !== playersCount) {
@@ -87,4 +69,3 @@ export const createCreateGameSchema = ({
         }
       }),
   );
-};

@@ -15,9 +15,6 @@ export async function updateProfile(_prevState: unknown, formData: FormData) {
   const { name, avatarPath } = result.data;
 
   const userProfile = await getUserProfile();
-  if (!userProfile.displayId) {
-    return report(submission, { error: { formErrors: ["プロフィールが見つかりません"] } });
-  }
 
   const updateResult = await updateUserProfile({
     name,
