@@ -57,6 +57,66 @@ test.describe("ゲストプレイヤー", () => {
     await expect(page.getByText(guestName).first()).toBeVisible();
   });
 
+  test("プレイヤーを追加した直後に、再読み込みなしで結果とチップの入力欄に出る", async ({
+    page,
+  }) => {
+    await page.goto(SEED_GUEST_ADD_MATCH_URL);
+    await page.getByRole("button", { name: "プレイヤーを追加" }).click();
+
+    const drawer = page.getByRole("dialog", { name: "プレイヤー選択" });
+    const guestName = `h${Date.now().toString().slice(-8)}`;
+    await createGuestInDialog(drawer, guestName);
+    await drawer.getByRole("button", { name: "決定" }).click();
+    await expect(drawer).not.toBeVisible();
+
+    for (const [button, title] of [
+      ["結果を入力する", "結果入力"],
+      ["チップを入力する", "チップ入力"],
+    ]) {
+      await page.getByRole("button", { name: button }).click();
+      const dialog = page.getByRole("dialog", { name: title });
+      await expect(dialog.getByRole("spinbutton", { name: guestName })).toBeVisible();
+      await dialog.getByRole("button", { name: "キャンセル" }).click();
+      await expect(dialog).not.toBeVisible();
+    }
+  });
+
+  test("プレイヤーを選んで決定せずに閉じると、開き直したときに選択が残らない", async ({ page }) => {
+    await page.goto(SEED_GUEST_ADD_MATCH_URL);
+    await page.getByRole("button", { name: "プレイヤーを追加" }).click();
+
+    const drawer = page.getByRole("dialog", { name: "プレイヤー選択" });
+    // 名前は一覧に1つ、選ぶと「選択中」にもう1つ出る
+    const carolNames = drawer.getByText(TEST_USERS.carol.name, { exact: true });
+    await expect(carolNames).toHaveCount(1);
+    await drawer.getByRole("option", { name: new RegExp(TEST_USERS.carol.name) }).click();
+    await expect(carolNames).toHaveCount(2);
+
+    await page.keyboard.press("Escape");
+    await expect(drawer).not.toBeVisible();
+    await page.getByRole("button", { name: "プレイヤーを追加" }).click();
+
+    await expect(carolNames).toHaveCount(1);
+  });
+
+  test("新規プレイヤー作成でエラーを出して閉じると、開き直したときにエラーが残らない", async ({
+    page,
+  }) => {
+    const dialog = await openCreateMatchPlayerStep(page);
+    await dialog.getByRole("option", { name: "新規プレイヤー作成" }).click();
+
+    const modal = page.getByRole("dialog", { name: "新規プレイヤー作成" });
+    await modal.getByRole("button", { name: "決定" }).click();
+    await expect(modal.getByText("名前を入力してください")).toBeVisible();
+
+    await modal.getByRole("button", { name: "キャンセル" }).click();
+    await expect(modal).not.toBeVisible();
+    await dialog.getByRole("option", { name: "新規プレイヤー作成" }).click();
+
+    await expect(modal.getByRole("textbox")).toBeVisible();
+    await expect(modal.getByText("名前を入力してください")).not.toBeVisible();
+  });
+
   test("マッチ作成のプレイヤー検索でゲストはヒットしない", async ({ page }) => {
     // 一意の名前でゲストを作っておく
     const dialog = await openCreateMatchPlayerStep(page);

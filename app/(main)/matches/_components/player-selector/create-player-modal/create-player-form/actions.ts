@@ -17,15 +17,11 @@ export async function createPlayer(
   const result = createPlayerSchema.safeParse(submission.payload);
 
   if (!result.success) {
-    return report(submission, {
-      error: {
-        issues: result.error.issues,
-      },
-    });
+    return report(submission, { error: { issues: result.error.issues } });
   }
   const { name } = result.data;
 
   const player = await createGuestPlayer({ name });
 
-  return { ...report(submission, {}), player };
+  return { ...report(submission, { error: null }), player };
 }

@@ -1,13 +1,12 @@
 "use client";
 
-import { useForm } from "@conform-to/react/future";
 import { cn, ErrorMessage, InputOTP, toast } from "@heroui/react";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import { OTP_LENGTH, OTP_RESEND_INTERVAL_SECONDS } from "@/lib/config";
-import { createSubmitHandler } from "@/lib/utils/form";
+import { createSubmitHandler, useForm } from "@/lib/utils/form";
 import { Captcha } from "../../../_components/captcha";
 import { resendOtp, verifyOtp } from "./actions";
 import { verifyOtpSchema } from "./schema";
@@ -23,7 +22,7 @@ export function VerifyForm({ className }: { className?: string }) {
     onSubmit: createSubmitHandler(formAction),
   });
 
-  const tokenErrors = form.fieldErrors?.[fields.token.name];
+  const tokenErrors = fields.token.errors;
 
   return (
     <div className={cn("flex flex-col items-center", className)}>

@@ -15,11 +15,7 @@ export async function verifyOtp(_prevState: unknown, formData: FormData) {
   const result = verifyOtpSchema.safeParse(submission.payload);
 
   if (!result.success) {
-    return report(submission, {
-      error: {
-        issues: result.error.issues,
-      },
-    });
+    return report(submission, { error: { issues: result.error.issues } });
   }
   const { token } = result.data;
 
@@ -39,7 +35,7 @@ export async function verifyOtp(_prevState: unknown, formData: FormData) {
   if (error) {
     return report(submission, {
       error: {
-        fieldErrors: { token: ["コードが正しくないか、有効期限が切れています。"] },
+        fieldErrors: { token: ["コードが正しくないか、有効期限が切れています"] },
       },
       // 入力し直しやすいようにコードを空に戻す
       targetValue: { token: "" },

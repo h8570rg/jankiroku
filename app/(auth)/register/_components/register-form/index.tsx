@@ -1,13 +1,12 @@
 "use client";
 
-import { useForm } from "@conform-to/react/future";
-import { cn, Description, ErrorMessage, FieldError, Input, Label, TextField } from "@heroui/react";
+import { cn, Description, FieldError, Input, Label, TextField } from "@heroui/react";
 import { useActionState, useState } from "react";
 import { AvatarInput } from "@/components/avatar-input";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import { DISPLAY_ID_MAX_LENGTH, DISPLAY_ID_MIN_LENGTH, NAME_MAX_LENGTH } from "@/lib/config";
-import { createSubmitHandler } from "@/lib/utils/form";
+import { createSubmitHandler, useForm } from "@/lib/utils/form";
 import { updateProfile } from "./actions";
 import { updateProfileSchema } from "./schema";
 
@@ -47,7 +46,6 @@ export function RegisterForm({ className }: { className?: string }) {
           <FieldError />
         </TextField>
       </div>
-      {form.errors && <ErrorMessage>{form.errors}</ErrorMessage>}
       <div className="flex justify-end">
         <Button
           variant="primary"

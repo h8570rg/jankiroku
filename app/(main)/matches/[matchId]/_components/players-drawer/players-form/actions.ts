@@ -14,20 +14,12 @@ export async function updateMatchPlayers(
   formData: FormData,
 ) {
   const submission = parseSubmission(formData);
-  const result = updatePlayersSchema.safeParse({
-    playerIds: Array.isArray(submission.payload.playerIds)
-      ? submission.payload.playerIds
-      : [submission.payload.playerIds],
-  });
-
+  const result = updatePlayersSchema.safeParse(submission.payload);
   if (!result.success) {
-    return report(submission, {
-      error: { issues: result.error.issues },
-    });
+    return report(submission, { error: { issues: result.error.issues } });
   }
 
-  const { playerIds } = result.data;
-  const newPlayerIds = playerIds.filter((id) => !existingPlayerIds.includes(id));
+  const newPlayerIds = result.data.playerIds.filter((id) => !existingPlayerIds.includes(id));
 
   if (newPlayerIds.length > 0) {
     await addMatchPlayers({
@@ -38,7 +30,7 @@ export async function updateMatchPlayers(
     refresh();
   }
 
-  return report(submission, {});
+  return report(submission, { error: null });
 }
 
 export async function searchPlayers(text: string): Promise<Player[]> {

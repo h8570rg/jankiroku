@@ -5,59 +5,21 @@ import { refresh } from "next/cache";
 import { updateMatchPlayer } from "@/lib/data/match";
 import { addChipSchema } from "./schema";
 
-function ensurePlayerChipArray(
-  payload: Record<string, unknown>,
-): { playerId: string; chipCount: string }[] {
-  const raw = payload.playerChip;
-  if (Array.isArray(raw)) {
-    return raw.map((item) => ({
-      playerId: String((item as Record<string, unknown>)?.playerId ?? ""),
-      chipCount: String((item as Record<string, unknown>)?.chipCount ?? ""),
-    }));
-  }
-  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-    return Object.keys(raw)
-      .sort((a, b) => Number(a) - Number(b))
-      .map((i) => {
-        const item = (raw as Record<string, unknown>)[i] as Record<string, unknown>;
-        return {
-          playerId: String(item?.playerId ?? ""),
-          chipCount: String(item?.chipCount ?? ""),
-        };
-      });
-  }
-  return [];
-}
-
-export async function addChip(_prevState: unknown, formData: FormData) {
+export async function addChip(matchId: string, _prevState: unknown, formData: FormData) {
   const submission = parseSubmission(formData);
-  const matchId = submission.payload.matchId;
-  if (typeof matchId !== "string") {
-    return report(submission, {
-      error: { formErrors: ["無効なリクエストです。"] },
-    });
-  }
-
-  const playerChip = ensurePlayerChipArray(submission.payload);
-  const result = addChipSchema.safeParse({ playerChip });
+  const result = addChipSchema.safeParse(submission.payload);
 
   if (!result.success) {
-    return report(submission, {
-      error: { issues: result.error.issues },
-    });
+    return report(submission, { error: { issues: result.error.issues } });
   }
 
   await Promise.all(
-    result.data.playerChip.map((row) =>
-      updateMatchPlayer({
-        matchId,
-        playerId: row.playerId,
-        chipCount: row.chipCount,
-      }),
+    result.data.playerChip.map(({ playerId, chipCount }) =>
+      updateMatchPlayer({ matchId, playerId, chipCount }),
     ),
   );
 
   refresh();
 
-  return report(submission, {});
+  return report(submission, { error: null });
 }

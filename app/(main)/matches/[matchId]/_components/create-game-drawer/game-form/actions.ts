@@ -15,27 +15,19 @@ export async function createGame(
 ) {
   const submission = parseSubmission(formData);
 
-  const validatedFields = createCreateGameSchema({
+  const result = createCreateGameSchema({
     playersCount: rule.playersCount,
     defaultPoints: rule.defaultPoints,
-  }).safeParse({
-    players: submission.payload.players,
-    crackBoxPlayerId: submission.payload.crackBoxPlayerId,
-  });
+  }).safeParse(submission.payload);
 
-  if (!validatedFields.success) {
-    return report(submission, {
-      error: { issues: validatedFields.error.issues },
-    });
+  if (!result.success) {
+    return report(submission, { error: { issues: result.error.issues } });
   }
 
   const playerScores = calcPlayerScores({
-    players: validatedFields.data.players.filter((p) => p.points !== undefined) as {
-      id: string;
-      points: number;
-    }[],
+    players: result.data.players,
     rule,
-    crackBoxPlayerId: validatedFields.data.crackBoxPlayerId,
+    crackBoxPlayerId: result.data.crackBoxPlayerId,
   });
 
   await createGameData({
@@ -45,5 +37,5 @@ export async function createGame(
 
   refresh();
 
-  return report(submission, { reset: true });
+  return report(submission, { error: null, reset: true });
 }

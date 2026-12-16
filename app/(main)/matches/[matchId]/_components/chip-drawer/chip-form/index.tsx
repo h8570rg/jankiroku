@@ -1,12 +1,12 @@
 "use client";
 
-import { getFieldValue, useForm, useFormData } from "@conform-to/react/future";
+import { getFieldValue, useFormData } from "@conform-to/react/future";
 import { Drawer, FieldError, InputGroup, Label, TextField, Typography } from "@heroui/react";
 import { useActionState } from "react";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import type { Match } from "@/lib/type";
-import { createSubmitHandler, withCallbacks } from "@/lib/utils/form";
+import { createSubmitHandler, useForm, withCallbacks } from "@/lib/utils/form";
 import { addChip } from "./actions";
 import { addChipSchema } from "./schema";
 
@@ -20,7 +20,7 @@ export function ChipForm({
   const { players } = match;
 
   const [lastResult, formAction, isPending] = useActionState(
-    withCallbacks(addChip, {
+    withCallbacks(addChip.bind(null, match.id), {
       onSuccess() {
         onOpenChange(false);
       },
@@ -33,7 +33,7 @@ export function ChipForm({
     defaultValue: {
       playerChip: players.map((p) => ({
         playerId: p.id,
-        chipCount: p.chipCount != null ? String(p.chipCount) : "",
+        chipCount: p.chipCount,
       })),
     },
   });
@@ -46,16 +46,18 @@ export function ChipForm({
       }),
     ) ?? [];
 
-  const chipCounts = playerChips.map((p) => String((p as { chipCount?: string })?.chipCount ?? ""));
-  const totalChipCount = chipCounts.reduce((sum, v) => sum + Number(v) || 0, 0);
-  const filledCount = chipCounts.filter((v) => v !== "").length;
-  const isAutoFillAvailable = filledCount === players.length - 1;
+  // 入力中の枚数（未入力は undefined）
+  const chipCounts = playerChips.map(({ chipCount }) =>
+    chipCount ? Number(chipCount) : undefined,
+  );
+  const filledChipCounts = chipCounts.filter((v) => v !== undefined);
+  const totalChipCount = filledChipCounts.reduce((sum, v) => sum + v, 0);
+  const isAutoFillAvailable = filledChipCounts.length === players.length - 1;
 
   const playerChipListFields = fields.playerChip.getFieldList();
 
   return (
     <Form className="contents" validationErrors={form.fieldErrors} {...form.props}>
-      <input type="hidden" name="matchId" value={match.id} />
       <Drawer.Body className="space-y-3 p-1">
         <ul className="space-y-2">
           {playerChipListFields.map((item, index) => {
@@ -72,7 +74,7 @@ export function ChipForm({
                   <div className="flex flex-row items-center gap-2">
                     <Label className="grow text-sm text-foreground">{players[index].name}</Label>
                     <InputGroup className="min-w-0 shrink-0 basis-32">
-                      {isAutoFillAvailable && chipCounts[index] === "" && (
+                      {isAutoFillAvailable && chipCounts[index] === undefined && (
                         <InputGroup.Prefix>
                           <Button
                             variant="secondary"
@@ -85,7 +87,7 @@ export function ChipForm({
                                 index,
                                 value: {
                                   playerId: players[index].id,
-                                  chipCount: String(-1 * totalChipCount),
+                                  chipCount: -1 * totalChipCount,
                                 },
                               });
                             }}
@@ -106,7 +108,7 @@ export function ChipForm({
         </ul>
         {fields.playerChip.errors && (
           <Typography type="body-xs" className="whitespace-pre-wrap text-danger">
-            {fields.playerChip.errors}
+            {fields.playerChip.errors.join("\n")}
           </Typography>
         )}
       </Drawer.Body>

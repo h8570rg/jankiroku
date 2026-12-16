@@ -11,11 +11,7 @@ export async function updateProfile(_prevState: unknown, formData: FormData) {
   const result = updateProfileSchema.safeParse(submission.payload);
 
   if (!result.success) {
-    return report(submission, {
-      error: {
-        issues: result.error.issues,
-      },
-    });
+    return report(submission, { error: { issues: result.error.issues } });
   }
   const { name, displayId, avatarPath } = result.data;
 
@@ -30,7 +26,7 @@ export async function updateProfile(_prevState: unknown, formData: FormData) {
       return report(submission, {
         error: {
           fieldErrors: {
-            displayId: ["このIDは既に使用されています。"],
+            displayId: ["このIDは既に使用されています"],
           },
         },
       });

@@ -1,6 +1,5 @@
 "use client";
 
-import { useForm } from "@conform-to/react/future";
 import { cn, Description, FieldError, Input, Label, TextField, toast } from "@heroui/react";
 import { useActionState, useState } from "react";
 import { AvatarInput } from "@/components/avatar-input";
@@ -8,7 +7,7 @@ import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import { NAME_MAX_LENGTH } from "@/lib/config";
 import type { UserProfile } from "@/lib/type";
-import { createSubmitHandler, withCallbacks } from "@/lib/utils/form";
+import { createSubmitHandler, useForm, withCallbacks } from "@/lib/utils/form";
 import { updateProfile } from "./actions";
 import { profileUpdateSchema } from "./schema";
 

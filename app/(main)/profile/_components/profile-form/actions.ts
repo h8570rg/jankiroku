@@ -10,20 +10,11 @@ export async function updateProfile(_prevState: unknown, formData: FormData) {
   const result = profileUpdateSchema.safeParse(submission.payload);
 
   if (!result.success) {
-    return report(submission, {
-      error: {
-        issues: result.error.issues,
-      },
-    });
+    return report(submission, { error: { issues: result.error.issues } });
   }
   const { name, avatarPath } = result.data;
 
   const userProfile = await getUserProfile();
-  if (!userProfile.displayId) {
-    return report(submission, {
-      error: { formErrors: ["プロフィールが見つかりません。"] },
-    });
-  }
 
   const updateResult = await updateUserProfile({
     name,
@@ -36,5 +27,5 @@ export async function updateProfile(_prevState: unknown, formData: FormData) {
   }
 
   refresh();
-  return report(submission, {});
+  return report(submission, { error: null });
 }

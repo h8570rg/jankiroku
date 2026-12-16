@@ -1,12 +1,11 @@
 "use client";
 
-import { useForm } from "@conform-to/react/future";
 import { FieldError, InputGroup, Label, TextField, Typography } from "@heroui/react";
 import { Mail } from "lucide-react";
 import { useActionState } from "react";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
-import { createSubmitHandler } from "@/lib/utils/form";
+import { createSubmitHandler, useForm } from "@/lib/utils/form";
 import { Captcha } from "../captcha";
 import { requestOtp } from "./actions";
 import { requestOtpSchema } from "./schema";
