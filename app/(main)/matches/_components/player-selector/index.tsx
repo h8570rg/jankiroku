@@ -127,7 +127,7 @@ export function PlayerSelector({
                 {selectedPlayers.map((player) => (
                   <div
                     key={player.id}
-                    className="flex w-12 shrink-0 animate-in flex-col items-center gap-0.5 fade-in"
+                    className="flex w-12 shrink-0 flex-col items-center gap-0.5 transition-opacity starting:opacity-0"
                   >
                     <div className="relative w-fit">
                       <UserAvatar avatarPath={player.avatarPath} name={player.name} size="md" />
