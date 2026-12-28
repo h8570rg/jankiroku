@@ -58,6 +58,38 @@ test.describe("ユーザー情報登録 - バリデーション", () => {
     await expect(page.getByText("このIDは既に使用されています")).toBeVisible();
   });
 
+  test("既に使われているIDのエラーは、欄を離れても残り、書き換えると消える", async ({ page }) => {
+    const displayId = page.getByRole("textbox", { name: "ユーザーID" });
+    const error = page.getByText("このIDは既に使用されています");
+
+    await displayId.pressSequentially("testuser");
+    await page.getByRole("textbox", { name: "名前" }).fill("別ユーザー");
+    await page.getByRole("button", { name: "決定", exact: true }).click();
+    await expect(error).toBeVisible();
+
+    await displayId.focus();
+    await displayId.press("Tab");
+    await expect(error).toBeVisible();
+
+    await displayId.fill("testuser2");
+    await expect(error).not.toBeVisible();
+  });
+
+  test("不正な値のまま欄を離れてもエラーが残り、直すと消える", async ({ page }) => {
+    const displayId = page.getByRole("textbox", { name: "ユーザーID" });
+    const error = page.getByText("ユーザーIDは4文字以上で入力してください");
+
+    await page.getByRole("button", { name: "決定", exact: true }).click();
+    await displayId.pressSequentially("ab");
+    await expect(error).toBeVisible();
+    await displayId.press("Tab");
+    await expect(displayId).not.toBeFocused();
+    await expect(error).toBeVisible();
+
+    await displayId.fill("abcd");
+    await expect(error).not.toBeVisible();
+  });
+
   test("名前が長すぎるとバリデーションエラー", async ({ page }) => {
     await page.getByRole("textbox", { name: "ユーザーID" }).fill(randomDisplayId());
     await page.getByRole("textbox", { name: "名前" }).fill("あ".repeat(13));

@@ -21,8 +21,13 @@ export function LoginForm({ className }: { className?: string }) {
   });
 
   return (
-    <Form className={className} validationErrors={form.fieldErrors} {...form.props}>
-      <TextField type="text" inputMode="email" name={fields.email.name} autoComplete="email">
+    <Form className={className} {...form.props}>
+      <TextField
+        type="text"
+        inputMode="email"
+        {...fields.email.textFieldProps}
+        autoComplete="email"
+      >
         <Label>メールアドレス</Label>
         <InputGroup>
           <InputGroup.Prefix>

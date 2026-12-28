@@ -1,7 +1,8 @@
 "use client";
 
-import { Button, Typography } from "@heroui/react";
+import { Typography } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/button";
 import { MATCHES_PAGE_SIZE } from "@/lib/config";
 import type { Match } from "@/lib/type";
 import { MatchCard, MatchCardSkeleton } from "../match-card";

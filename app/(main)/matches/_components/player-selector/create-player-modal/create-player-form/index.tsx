@@ -34,11 +34,11 @@ export function CreatePlayerForm({
   });
 
   return (
-    <Form className="contents" validationErrors={form.fieldErrors} {...form.props}>
+    <Form className="contents" {...form.props}>
       <Modal.Body className="px-1 py-4">
         <TextField
           variant="secondary"
-          name={fields.name.name}
+          {...fields.name.textFieldProps}
           maxLength={fields.name.maxLength}
           aria-label="プレイヤー名"
         >

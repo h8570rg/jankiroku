@@ -55,6 +55,22 @@ test.describe("プロフィール編集", () => {
     await expect(page.getByText("名前は12文字以内で入力してください")).toBeVisible();
   });
 
+  test("名前が長すぎるまま欄を離れてもエラーが残り、直すと消える", async ({ page }) => {
+    await page.goto("/profile");
+    const name = page.getByRole("textbox", { name: "名前" });
+    const error = page.getByText("名前は12文字以内で入力してください");
+
+    await name.fill("あ".repeat(13));
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await name.pressSequentially("い");
+    await name.press("Tab");
+    await expect(name).not.toBeFocused();
+    await expect(error).toBeVisible();
+
+    await name.fill("あ".repeat(12));
+    await expect(error).not.toBeVisible();
+  });
+
   test("名前を変更して保存するとトーストが表示される", async ({ page }) => {
     await page.goto("/profile");
 
