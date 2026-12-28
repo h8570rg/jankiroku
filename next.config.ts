@@ -1,8 +1,21 @@
 import type { NextConfig } from "next";
+import { AVATAR_BUCKET } from "./lib/config";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // avatars バケットの公開画像だけを縮小の対象にする
+    remotePatterns: [
+      new URL(
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${AVATAR_BUCKET}/**`,
+      ),
+    ],
+    // 縮小した画像を保存しておく期間（31 日）。アップロードのたびにパスが変わるので、長くしても古い画像は出ない
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    // 既定ではローカル IP の画像を取得できない。ローカル Supabase につなぐときだけ許可する
+    dangerouslyAllowLocalIP: process.env.NEXT_PUBLIC_SUPABASE_URL.startsWith("http://127.0.0.1:"),
+  },
   turbopack: {
     rules: {
       "*.svg": {
