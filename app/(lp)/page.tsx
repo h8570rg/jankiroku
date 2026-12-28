@@ -68,19 +68,19 @@ const faqs = [
 ];
 
 const siteUrl = getURL();
+const description =
+  "麻雀の成績を自動計算・記録・分析できる無料Webアプリ。対局ごとの成績をウマ・オカ・チップ対応で管理。フレンドと成績表を共有できます。";
 
 export const metadata: Metadata = {
   title: { absolute: "麻雀成績表・記録アプリ | 雀鬼録" },
-  description:
-    "麻雀の成績を自動計算・記録・分析できる無料Webアプリ。対局ごとの成績をウマ・オカ・チップ対応で管理。フレンドと成績表を共有できます。",
+  description,
   keywords: ["麻雀", "成績表", "成績管理", "麻雀アプリ", "成績記録", "雀荘", "対局記録", "雀鬼録"],
   alternates: {
     canonical: siteUrl,
   },
   openGraph: {
     title: "麻雀成績表・記録アプリ | 雀鬼録",
-    description:
-      "麻雀の成績を自動計算・記録・分析できる無料Webアプリ。対局ごとの成績をウマ・オカ・チップ対応で管理。フレンドと成績表を共有できます。",
+    description,
     url: siteUrl,
     siteName: "雀鬼録",
     locale: "ja_JP",
@@ -98,34 +98,56 @@ export const metadata: Metadata = {
   },
 };
 
+const organizationId = `${siteUrl}#organization`;
+const websiteId = `${siteUrl}#website`;
+
+/**
+ * 構造化データ。FAQ のリッチリザルトは 2026 年 5 月に廃止されたため、FAQPage は出力しない
+ * @see https://developers.google.com/search/updates
+ */
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
+    // 検索結果に出るサイト名。alternateName は優先したい順に並べる
+    // https://developers.google.com/search/docs/appearance/site-names
     {
-      "@type": "WebApplication",
-      name: "雀鬼録",
+      "@type": "WebSite",
+      "@id": websiteId,
+      name: SERVICE_NAME,
+      alternateName: ["じゃんきろく", "jankiroku"],
       url: siteUrl,
-      description:
-        "麻雀の成績を自動計算・記録・分析できる無料Webアプリ。対局ごとの成績をウマ・オカ・チップ対応で管理できます。",
-      applicationCategory: "GameApplication",
-      operatingSystem: "Web",
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "JPY",
-      },
+      description,
       inLanguage: "ja",
+      publisher: { "@id": organizationId },
+    },
+    // 検索結果に出るロゴ
+    // https://developers.google.com/search/docs/appearance/structured-data/organization
+    {
+      "@type": "Organization",
+      "@id": organizationId,
+      name: SERVICE_NAME,
+      url: siteUrl,
+      logo: `${siteUrl}icon-512.png`,
+      email: SUPPORT_EMAIL,
     },
     {
-      "@type": "FAQPage",
-      mainEntity: faqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer,
-        },
-      })),
+      "@type": "WebApplication",
+      "@id": `${siteUrl}#webapp`,
+      name: SERVICE_NAME,
+      url: siteUrl,
+      description,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "All",
+      inLanguage: "ja",
+      featureList: features.map((feature) => feature.title),
+      screenshot: new URL(match.src, siteUrl).href,
+      offers: {
+        "@type": "Offer",
+        price: 0,
+        priceCurrency: "JPY",
+      },
+      isPartOf: { "@id": websiteId },
+      publisher: { "@id": organizationId },
     },
   ],
 };
@@ -136,7 +158,9 @@ export default function LandingPage() {
       <script
         type="application/ld+json"
         // oxlint-disable-next-line react/no-danger -- JSON-LD structured data
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replaceAll("<", String.raw`\u003c`),
+        }}
       />
       <Navbar shouldHideOnScroll>
         <NavbarBrand>
@@ -150,10 +174,25 @@ export default function LandingPage() {
       {/* ヒーローセクション */}
       <section className="bg-linear-to-b from-background to-accent/10">
         <div className="z-20 container mx-auto px-4 pt-20">
-          <Typography align="center" className="mb-8 text-lg">
-            麻雀の成績を簡単に記録・分析
+          <Typography
+            align="center"
+            className="mb-4 text-sm leading-5 font-semibold tracking-[-0.9px] text-muted"
+          >
+            麻雀の成績表・記録アプリ「{SERVICE_NAME}」
+          </Typography>
+          <Typography
+            type="h1"
+            align="center"
+            className="mb-6 text-4xl leading-tight md:text-5xl md:leading-tight"
+          >
+            麻雀の成績を、
             <br />
-            あなたの麻雀ライフを快適に
+            簡単に記録・分析
+          </Typography>
+          <Typography align="center" className="mb-10 text-base break-keep">
+            対局結果を入力するだけで、
+            <wbr />
+            成績を自動で計算します
           </Typography>
           <HeroCtaLinks />
           <div className="mx-auto mt-12 h-120 w-4/5 max-w-125">
