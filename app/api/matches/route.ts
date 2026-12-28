@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { MATCHES_PAGE_SIZE } from "@/lib/config";
 import { getMatches } from "@/lib/data/match";
+import { getUser } from "@/lib/data/user";
 
 const beforeSchema = z.iso.datetime({ offset: true });
 
@@ -15,6 +16,10 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Invalid before" }, { status: 400 });
   }
 
-  const matches = await getMatches({ before: before.data, limit: MATCHES_PAGE_SIZE });
+  const [matches] = await Promise.all([
+    getMatches({ before: before.data, limit: MATCHES_PAGE_SIZE }),
+    // 無効になったセッションなら `/login` へ送る
+    getUser(),
+  ]);
   return Response.json(matches);
 }
