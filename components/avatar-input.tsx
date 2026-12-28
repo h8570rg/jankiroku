@@ -53,7 +53,7 @@ export function AvatarInput({
       return;
     }
     if (file.size > AVATAR_MAX_SIZE) {
-      toast.danger("画像のサイズは2MB以内にしてください");
+      toast.danger(`画像のサイズは${AVATAR_MAX_SIZE / 1024 / 1024}MB以内にしてください`);
       e.currentTarget.value = "";
       return;
     }
