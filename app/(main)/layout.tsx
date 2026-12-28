@@ -6,7 +6,7 @@ import Appbar from "./_components/appbar";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-full flex-col">
-      <Suspense>
+      <Suspense fallback={null}>
         <RegistrationGuard />
       </Suspense>
       <Appbar />
