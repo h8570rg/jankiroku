@@ -6,11 +6,6 @@ import { updateSession } from "./lib/supabase/proxy";
  * @see https://supabase.com/docs/guides/auth/server-side/nextjs
  */
 export async function proxy(request: NextRequest) {
-  // ログインしていなくても開けるページ
-  if (request.nextUrl.pathname === "/" || request.nextUrl.pathname === "/privacy") {
-    return NextResponse.next();
-  }
-
   if (process.env.MAINTENANCE_MODE !== "true") {
     if (request.nextUrl.pathname === "/maintenance") {
       return NextResponse.rewrite(new URL("/404", request.url));
@@ -35,8 +30,10 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - manifest.webmanifest, robots.txt, sitemap.xml（ログインしていなくても返す）
+     * - privacy（Supabase を使わないページ。`$` で完全一致にしている）
+     * トップページ `/` も Supabase を使わないので、末尾を `.+` にして外している
      * Feel free to modify this pattern to include more paths.
      */
-    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|sitemap.xml|privacy$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).+)",
   ],
 };

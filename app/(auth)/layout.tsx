@@ -6,7 +6,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <div className="fixed inset-0 overflow-hidden">
-        <Image src={MahJong1Image} className="size-full object-cover" alt="mahjong" />
+        {/* 上に重ねる背景でほとんど見えないため、画面幅に関係なく小さい画像を使う */}
+        <Image src={MahJong1Image} sizes="128px" className="size-full object-cover" alt="mahjong" />
         <div className="absolute inset-0 backdrop-blur-xs" />
         <div className="absolute inset-0 bg-background opacity-[0.98]" />
       </div>

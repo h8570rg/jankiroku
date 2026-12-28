@@ -27,22 +27,23 @@ export async function addFriend({ profileId }: { profileId: string }): Promise<v
   const supabase = await createClient();
   const user = await getUser();
 
-  const friendExist1Response = await supabase
-    .from("friends")
-    .select("*")
-    .eq("profile_id", user.id)
-    .eq("friend_id", profileId)
-    .maybeSingle();
+  const [friendExist1Response, friendExist2Response] = await Promise.all([
+    supabase
+      .from("friends")
+      .select("*")
+      .eq("profile_id", user.id)
+      .eq("friend_id", profileId)
+      .maybeSingle(),
+    supabase
+      .from("friends")
+      .select("*")
+      .eq("profile_id", profileId)
+      .eq("friend_id", user.id)
+      .maybeSingle(),
+  ]);
   if (friendExist1Response.error) throw friendExist1Response.error;
-  const friendExist1 = !!friendExist1Response.data;
-
-  const friendExist2Response = await supabase
-    .from("friends")
-    .select("*")
-    .eq("profile_id", profileId)
-    .eq("friend_id", user.id)
-    .maybeSingle();
   if (friendExist2Response.error) throw friendExist2Response.error;
+  const friendExist1 = !!friendExist1Response.data;
   const friendExist2 = !!friendExist2Response.data;
 
   const createFriend1 = async () => {

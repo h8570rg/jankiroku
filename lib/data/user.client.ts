@@ -1,5 +1,7 @@
 import { AVATAR_BUCKET } from "@/lib/config";
-import { createClient } from "@/lib/supabase/client";
+
+/** アップロードのたびにパスが変わり、同じ URL の中身は変わらないので 1 年キャッシュさせる */
+const AVATAR_CACHE_SECONDS = 60 * 60 * 24 * 365;
 
 /**
  * アバター画像を avatars バケットにアップロードし、バケット内のパスを返す。
@@ -12,6 +14,8 @@ import { createClient } from "@/lib/supabase/client";
  * @see https://supabase.com/docs/guides/storage/cdn/smart-cdn#cache-eviction
  */
 export async function uploadAvatar(file: File): Promise<string> {
+  // Supabase のクライアントは大きいので、画像を選ぶまで読み込まない
+  const { createClient } = await import("@/lib/supabase/client");
   const supabase = createClient();
   const userResponse = await supabase.auth.getUser();
   if (userResponse.error) throw userResponse.error;
@@ -19,7 +23,9 @@ export async function uploadAvatar(file: File): Promise<string> {
 
   const path = `${user.id}/${crypto.randomUUID()}`;
 
-  const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file);
+  const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, {
+    cacheControl: String(AVATAR_CACHE_SECONDS),
+  });
   if (error) throw error;
 
   return path;
