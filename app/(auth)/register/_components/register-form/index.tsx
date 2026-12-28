@@ -20,26 +20,22 @@ export function RegisterForm({ className }: { className?: string }) {
   });
 
   return (
-    <Form
-      className={cn(className, "space-y-4")}
-      validationErrors={form.fieldErrors}
-      {...form.props}
-    >
+    <Form className={cn(className, "space-y-4")} {...form.props}>
       <div className="flex justify-center">
         <AvatarInput
           name={fields.avatarPath.name}
-          errors={fields.avatarPath.errors}
+          validationErrors={fields.avatarPath.errors}
           onUploadingChange={setIsAvatarUploading}
         />
       </div>
       <div className="space-y-4">
-        <TextField name={fields.displayId.name}>
+        <TextField {...fields.displayId.textFieldProps}>
           <Label>ユーザーID</Label>
           <Input />
           <Description>{`半角英数字${DISPLAY_ID_MIN_LENGTH}~${DISPLAY_ID_MAX_LENGTH}文字で入力してください`}</Description>
           <FieldError />
         </TextField>
-        <TextField name={fields.name.name} autoComplete="name">
+        <TextField {...fields.name.textFieldProps} autoComplete="name">
           <Label>名前</Label>
           <Input />
           <Description>{`${NAME_MAX_LENGTH}文字以内で入力してください`}</Description>

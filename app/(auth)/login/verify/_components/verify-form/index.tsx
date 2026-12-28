@@ -1,10 +1,11 @@
 "use client";
 
-import { cn, ErrorMessage, InputOTP, toast } from "@heroui/react";
+import { cn, fieldErrorVariants, toast } from "@heroui/react";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
+import { InputOTP } from "@/components/input-otp";
 import { OTP_LENGTH, OTP_RESEND_INTERVAL_SECONDS } from "@/lib/config";
 import { createSubmitHandler, useForm } from "@/lib/utils/form";
 import { Captcha } from "../../../_components/captcha";
@@ -26,23 +27,16 @@ export function VerifyForm({ className }: { className?: string }) {
 
   return (
     <div className={cn("flex flex-col items-center", className)}>
-      <Form
-        ref={formRef}
-        className="flex flex-col items-center"
-        validationErrors={form.fieldErrors}
-        {...form.props}
-      >
-        <div>
+      <Form ref={formRef} className="flex flex-col items-center" {...form.props}>
+        <div className="flex flex-col gap-1">
           <InputOTP
+            {...fields.token.inputOtpProps}
             aria-label="ログインコード"
-            name={fields.token.name}
             maxLength={OTP_LENGTH}
             autoComplete="one-time-code"
             autoFocus
             onComplete={() => formRef.current?.requestSubmit()}
             isDisabled={isPending}
-            aria-describedby={tokenErrors ? fields.token.errorId : undefined}
-            isInvalid={!!tokenErrors}
           >
             <InputOTP.Group>
               <InputOTP.Slot index={0} />
@@ -57,7 +51,9 @@ export function VerifyForm({ className }: { className?: string }) {
             </InputOTP.Group>
           </InputOTP>
           {tokenErrors && (
-            <ErrorMessage id={fields.token.errorId}>{tokenErrors.join(" ")}</ErrorMessage>
+            <span className={fieldErrorVariants()} data-visible id={fields.token.errorId}>
+              {tokenErrors.join("\n")}
+            </span>
           )}
         </div>
         <Button className="mt-6 w-60" type="submit" isPending={isPending}>

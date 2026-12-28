@@ -36,16 +36,12 @@ export function ProfileForm({
   });
 
   return (
-    <Form
-      className={cn(className, "space-y-4")}
-      validationErrors={form.fieldErrors}
-      {...form.props}
-    >
+    <Form className={cn(className, "space-y-4")} {...form.props}>
       <div className="flex justify-center">
         <AvatarInput
           name={fields.avatarPath.name}
           defaultPath={userProfile.avatarPath ?? undefined}
-          errors={fields.avatarPath.errors}
+          validationErrors={fields.avatarPath.errors}
           onUploadingChange={setIsAvatarUploading}
         />
       </div>
@@ -55,11 +51,7 @@ export function ProfileForm({
           <Input value={userProfile.displayId} />
           <Description>ユーザーIDは変更できません</Description>
         </TextField>
-        <TextField
-          name={fields.name.name}
-          defaultValue={fields.name.defaultValue}
-          autoComplete="name"
-        >
+        <TextField {...fields.name.textFieldProps} autoComplete="name">
           <Label>名前</Label>
           <Input />
           <Description>{`${NAME_MAX_LENGTH}文字以内で入力してください`}</Description>
