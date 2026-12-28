@@ -1,14 +1,25 @@
 import "server-only";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { AVATAR_BUCKET } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import type { User, UserProfile } from "@/lib/type";
 
+/**
+ * proxy は JWT の署名と期限しか見ないため、他の端末でログアウトされたセッションや
+ * 削除されたユーザーは、ここで Auth サーバーに問い合わせて初めて分かる。その場合は `/login` へ送る。
+ */
 export async function getUser(): Promise<User> {
   const supabase = await createClient();
   const userResponse = await supabase.auth.getUser();
-  if (userResponse.error) throw userResponse.error;
+  if (userResponse.error) {
+    const { error } = userResponse;
+    if (isAuthSessionMissingError(error) || error.code === "user_not_found") {
+      redirect("/login");
+    }
+    throw error;
+  }
   return userResponse.data.user;
 }
 
