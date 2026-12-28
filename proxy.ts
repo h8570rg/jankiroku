@@ -6,7 +6,8 @@ import { updateSession } from "./lib/supabase/proxy";
  * @see https://supabase.com/docs/guides/auth/server-side/nextjs
  */
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === "/") {
+  // ログインしていなくても開けるページ
+  if (request.nextUrl.pathname === "/" || request.nextUrl.pathname === "/privacy") {
     return NextResponse.next();
   }
 

@@ -1,9 +1,10 @@
 import { Card, Typography } from "@heroui/react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import NextLink from "next/link";
 import Logo from "@/components/logo";
 import { Navbar, NavbarBrand, NavbarContent } from "@/components/navbar";
-import { SERVICE_NAME } from "@/lib/config";
+import { SERVICE_NAME, SUPPORT_EMAIL } from "@/lib/config";
 import { getURL } from "@/lib/utils/url";
 import match from "./_assets/match.png";
 import { Faq } from "./_components/Faq";
@@ -219,8 +220,16 @@ export default function LandingPage() {
       </div>
 
       {/* フッター */}
-      <footer className="bg-accent py-8 text-center text-accent-foreground">
-        <Typography>&copy; 2024 Jankiroku. All rights reserved.</Typography>
+      <footer className="space-y-4 bg-accent py-8 text-center text-accent-foreground">
+        <div className="flex justify-center gap-6 text-sm">
+          <a className="underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
+            お問い合わせ
+          </a>
+          <NextLink className="underline underline-offset-2" href="/privacy">
+            プライバシーポリシー
+          </NextLink>
+        </div>
+        <Typography align="center">&copy; 2024 Jankiroku. All rights reserved.</Typography>
       </footer>
     </div>
   );

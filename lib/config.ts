@@ -1,4 +1,5 @@
 export const SERVICE_NAME = "雀鬼録";
+export const SUPPORT_EMAIL = "support@jankiroku.com";
 /**
  * HeroUI の --background（@heroui/styles/dist/themes/default/variables.css）を hex にした値。
  * ブラウザのタイトルバーや PWA の起動画面の色に使う
