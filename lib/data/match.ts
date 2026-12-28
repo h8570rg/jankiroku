@@ -106,26 +106,30 @@ export async function getMatches({
   const supabase = await createClient();
   const user = await getUser();
 
+  // matches を起点にすると、created_at の索引順に読んで limit 件で止まる。
+  // match_players を起点にすると、参加している全成績表を組み立ててから並び替えるため遅い。
   let query = supabase
-    .from("match_players")
+    .from("matches")
+    // match_players を 2 回埋め込むので、並び替えの指定先が混ざらないよう両方に別名を付ける
     .select(
-      "matches!inner(*, match_players(*, profiles!inner(*)), rules(*), games(*, game_players(*)))",
+      "*, me:match_players!inner(), players:match_players(*, profiles!inner(*)), rules(*), games(*, game_players(*))",
     )
-    .eq("player_id", user.id);
+    .eq("me.player_id", user.id);
   if (before) {
-    query = query.lt("matches.created_at", before);
+    query = query.lt("created_at", before);
   }
 
   const matchesResponse = await query
-    // referencedTable 指定は埋め込み先の並び替えになるため、親行の並び替えは "matches(created_at)" で指定する
-    .order("matches(created_at)", { ascending: false })
-    .order("order", { referencedTable: "matches.match_players", ascending: true })
-    .order("created_at", { referencedTable: "matches.games", ascending: true })
+    .order("created_at", { ascending: false })
+    .order("order", { referencedTable: "players", ascending: true })
+    .order("created_at", { referencedTable: "games", ascending: true })
     .limit(limit);
 
   if (matchesResponse.error) throw matchesResponse.error;
 
-  return matchesResponse.data.map((row) => formatMatch(row.matches));
+  return matchesResponse.data.map(({ players, ...match }) =>
+    formatMatch({ ...match, match_players: players }),
+  );
 }
 
 export async function addMatchPlayers({
