@@ -1,8 +1,8 @@
 "use client";
 
-import { Avatar, toast } from "@heroui/react";
+import { Avatar, fieldErrorVariants, toast } from "@heroui/react";
 import { CameraIcon, EditIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AVATAR_ALLOWED_TYPES, AVATAR_MAX_SIZE } from "@/lib/config";
 import { uploadAvatar } from "@/lib/data/user.client";
 import { getAvatarUrl } from "@/lib/utils/avatar";
@@ -12,7 +12,7 @@ type AvatarInputProps = {
   name: string;
   /** 今のアバターのバケット内のパス */
   defaultPath?: string;
-  errors?: string[];
+  validationErrors?: string[];
   onUploadingChange?: (isUploading: boolean) => void;
 };
 
@@ -23,7 +23,13 @@ type AvatarInputProps = {
  * Server Action の body は既定で 1MB までなので、画像はクライアントから Storage に送る。
  * アップロードのたびに新しいパスを使うため、保存するまで今のアバターは変わらない。
  */
-export function AvatarInput({ name, defaultPath, errors, onUploadingChange }: AvatarInputProps) {
+export function AvatarInput({
+  name,
+  defaultPath,
+  validationErrors,
+  onUploadingChange,
+}: AvatarInputProps) {
+  const errorId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | undefined>(undefined);
   const [uploadedPath, setUploadedPath] = useState<string | undefined>(undefined);
@@ -74,6 +80,7 @@ export function AvatarInput({ name, defaultPath, errors, onUploadingChange }: Av
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
         aria-label="プロフィール画像を変更"
+        aria-describedby={validationErrors ? errorId : undefined}
         className="relative"
       >
         <Avatar className="size-20">
@@ -99,11 +106,11 @@ export function AvatarInput({ name, defaultPath, errors, onUploadingChange }: Av
         onChange={handleFileChange}
       />
       <input type="hidden" name={name} value={uploadedPath ?? defaultPath ?? ""} />
-      {errors?.map((error) => (
-        <p key={error} className="text-sm text-danger">
-          {error}
-        </p>
-      ))}
+      {validationErrors && (
+        <span className={fieldErrorVariants()} data-visible id={errorId}>
+          {validationErrors.join("\n")}
+        </span>
+      )}
     </div>
   );
 }

@@ -1,13 +1,12 @@
 "use client";
 
-import { Drawer, useOverlayState } from "@heroui/react";
-import { useActionState, useState } from "react";
+import { Drawer } from "@heroui/react";
+import { useActionState } from "react";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
 import type { Player } from "@/lib/type";
 import { createSubmitHandler, useForm, withCallbacks } from "@/lib/utils/form";
 import { PlayerSelector } from "../../../../_components/player-selector";
-import { CreatePlayerModal } from "../../../../_components/player-selector/create-player-modal";
 import { searchPlayers, updateMatchPlayers } from "./actions";
 import { updatePlayersSchema } from "./schema";
 
@@ -22,9 +21,6 @@ export function PlayersForm({
   players: Player[];
   onOpenChange: (isOpen: boolean) => void;
 }) {
-  const [selectedPlayers, setSelectedPlayers] = useState<Player[]>(players);
-  const playerCreateModal = useOverlayState({ defaultOpen: false });
-
   const existingPlayerIds = players.map((p) => p.id);
 
   const [lastResult, formAction, isPending] = useActionState(
@@ -41,35 +37,21 @@ export function PlayersForm({
   });
 
   return (
-    <>
-      <Form className="contents" {...form.props}>
-        <Drawer.Body>
-          {selectedPlayers.map((p) => (
-            <input key={p.id} type="hidden" name={fields.playerIds.name} value={p.id} />
-          ))}
-          <PlayerSelector
-            friends={friends}
-            selectedPlayers={selectedPlayers}
-            onSelectedPlayersChange={setSelectedPlayers}
-            disabledPlayerIds={existingPlayerIds}
-            onNewPlayerRequest={playerCreateModal.open}
-            searchAction={searchPlayers}
-            error={fields.playerIds.errors}
-          />
-        </Drawer.Body>
-        <Drawer.Footer>
-          <Button variant="primary" type="submit" isPending={isPending}>
-            決定
-          </Button>
-        </Drawer.Footer>
-      </Form>
-      <CreatePlayerModal
-        isOpen={playerCreateModal.isOpen}
-        onOpenChange={playerCreateModal.setOpen}
-        onPlayerCreate={(player: Player) => {
-          setSelectedPlayers((prev) => [...prev, player]);
-        }}
-      />
-    </>
+    <Form className="contents" {...form.props}>
+      <Drawer.Body>
+        <PlayerSelector
+          name={fields.playerIds.name}
+          validationErrors={fields.playerIds.errors}
+          defaultPlayers={players}
+          friends={friends}
+          searchAction={searchPlayers}
+        />
+      </Drawer.Body>
+      <Drawer.Footer>
+        <Button variant="primary" type="submit" isPending={isPending}>
+          決定
+        </Button>
+      </Drawer.Footer>
+    </Form>
   );
 }

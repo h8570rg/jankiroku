@@ -17,8 +17,8 @@
         "paths": [
           {
             "name": "@heroui/react",
-            "importNames": ["Form"],
-            "message": "Formは@/components/formからimportしてください"
+            "importNames": ["Button", "Form", "InputOTP", "Select", "Tabs"],
+            "message": "@/components にあるラッパーからimportしてください"
           }
         ]
       }
@@ -38,7 +38,13 @@
   "ignorePatterns": ["lib/database.types.ts"],
   "overrides": [
     {
-      "files": ["lib/utils/form.ts", "components/form.tsx"],
+      "files": [
+        "lib/utils/form.ts",
+        "components/button.tsx",
+        "components/form.tsx",
+        "components/input-otp.tsx",
+        "components/select.tsx"
+      ],
       "rules": {
         "no-restricted-imports": "off"
       }

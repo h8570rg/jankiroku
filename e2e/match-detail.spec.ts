@@ -157,6 +157,48 @@ test.describe("ゲーム結果入力フォーム (4人)", () => {
     await expectGameCrackBoxError(page);
   });
 
+  test("飛ばした人のエラーは、別の人を選んでも残り、「なし」に戻すと消える", async ({ page }) => {
+    await openDrawer(page);
+    const error = page.getByText("0点を下回るプレイヤーがいません");
+    const selectCrackBoxPlayer = async (name: string) => {
+      await page.getByRole("button", { name: "飛ばした人" }).click();
+      await page.getByRole("option", { name }).click();
+      await expect(page.getByRole("listbox")).not.toBeVisible();
+    };
+
+    await page.getByRole("spinbutton", { name: TEST_USERS.me.name }).fill("400");
+    await page.getByRole("spinbutton", { name: TEST_USERS.alice.name }).fill("300");
+    await page.getByRole("spinbutton", { name: TEST_USERS.bob.name }).fill("200");
+    await page.getByRole("spinbutton", { name: TEST_USERS.carol.name }).fill("100");
+    await selectCrackBoxPlayer(TEST_USERS.alice.name);
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(error).toBeVisible();
+
+    await selectCrackBoxPlayer(TEST_USERS.bob.name);
+    await expect(error).toBeVisible();
+
+    await selectCrackBoxPlayer("なし");
+    await expect(error).not.toBeVisible();
+  });
+
+  test("点数が小数だとエラーになり、欄を離れても残り、直すと消える", async ({ page }) => {
+    await openDrawer(page);
+    const points = page.getByRole("spinbutton", { name: TEST_USERS.me.name });
+    const error = page.getByText("点数は100点単位の整数で入力してください");
+
+    await points.fill("1.5");
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(error).toBeVisible();
+
+    await points.pressSequentially("5");
+    await points.press("Tab");
+    await expect(points).not.toBeFocused();
+    await expect(error).toBeVisible();
+
+    await points.fill("400");
+    await expect(error).not.toBeVisible();
+  });
+
   test("キャンセルでドロワーを閉じられる", async ({ page }) => {
     await openDrawer(page);
     await page.getByRole("button", { name: "キャンセル" }).click();
@@ -404,6 +446,24 @@ test.describe("チップ入力フォーム (4人)", () => {
     await page.getByRole("button", { name: "チップを入力する" }).click();
     await expect(page.getByRole("dialog", { name: "チップ入力" })).toBeVisible();
   }
+
+  test("枚数が小数だとエラーになり、欄を離れても残り、直すと消える", async ({ page }) => {
+    await openDrawer(page);
+    const chipCount = page.getByRole("spinbutton", { name: TEST_USERS.me.name });
+    const error = page.getByText("チップの枚数は整数で入力してください");
+
+    await chipCount.fill("1.5");
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(error).toBeVisible();
+
+    await chipCount.pressSequentially("5");
+    await chipCount.press("Tab");
+    await expect(chipCount).not.toBeFocused();
+    await expect(error).toBeVisible();
+
+    await chipCount.fill("1");
+    await expect(error).not.toBeVisible();
+  });
 
   test("4人分の入力欄が表示される", async ({ page }) => {
     await openDrawer(page);
