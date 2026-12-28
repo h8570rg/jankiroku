@@ -1,23 +1,7 @@
 "use client";
 
 import { cn } from "@heroui/react";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
-import { type ComponentPropsWithoutRef, forwardRef, useRef, useState } from "react";
-
-const hideOnScrollVariants = {
-  visible: {
-    y: 0,
-    transition: {
-      ease: [0.4, 0, 0.2, 1] as const, // easeOut
-    },
-  },
-  hidden: {
-    y: "-100%",
-    transition: {
-      ease: [0.4, 0, 1, 1] as const, // easeIn
-    },
-  },
-} as const;
+import { type ComponentPropsWithoutRef, forwardRef, useEffect, useRef, useState } from "react";
 
 export const Navbar = forwardRef<
   HTMLElement,
@@ -29,72 +13,44 @@ export const Navbar = forwardRef<
 >(({ className, contentClassName, shouldHideOnScroll, children, ...restProps }, ref) => {
   const [isHidden, setIsHidden] = useState(false);
   const navRef = useRef<HTMLElement>(null);
-  const prevScrollY = useRef(0);
-  const { scrollY } = useScroll();
 
-  useMotionValueEvent(scrollY, "change", (currentScrollY) => {
-    if (shouldHideOnScroll && navRef.current) {
-      const navHeight = navRef.current.offsetHeight;
-      const isScrollingDown = currentScrollY > prevScrollY.current;
-      const shouldHide = isScrollingDown && currentScrollY > navHeight;
+  // 下にスクロールしたら隠し、上に戻したら出す
+  useEffect(() => {
+    if (!shouldHideOnScroll) return;
 
-      setIsHidden(shouldHide);
-      prevScrollY.current = currentScrollY;
-    }
-  });
+    let prevScrollY = 0;
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      if (!navRef.current || currentScrollY === prevScrollY) return;
 
-  // Extract only HTML attributes, excluding event handlers that conflict with motion
-  const {
-    onDrag: _onDrag,
-    onDragEnd: _onDragEnd,
-    onDragStart: _onDragStart,
-    onAnimationStart: _onAnimationStart,
-    onAnimationEnd: _onAnimationEnd,
-    ...htmlProps
-  } = restProps as Record<string, unknown>;
+      const isScrollingDown = currentScrollY > prevScrollY;
+      setIsHidden(isScrollingDown && currentScrollY > navRef.current.offsetHeight);
+      prevScrollY = currentScrollY;
+    };
 
-  if (shouldHideOnScroll) {
-    return (
-      <motion.header
-        ref={(node) => {
-          navRef.current = node;
-          if (typeof ref === "function") {
-            ref(node);
-          } else if (ref) {
-            ref.current = node;
-          }
-        }}
-        className={cn(
-          `sticky top-0 z-40 flex h-auto w-full items-center justify-center bg-background/70 backdrop-blur-lg backdrop-saturate-150 data-[menu-open=true]:border-none`,
-          className,
-        )}
-        animate={isHidden ? "hidden" : "visible"}
-        initial={false}
-        variants={hideOnScrollVariants}
-        {...(htmlProps as Record<string, unknown>)}
-      >
-        <nav
-          className={cn(
-            "relative z-40 flex h-16 w-full flex-row flex-nowrap items-center justify-between gap-4 px-6",
-            contentClassName,
-          )}
-        >
-          {children}
-        </nav>
-      </motion.header>
-    );
-  }
+    // 途中までスクロールした状態で開いたときのため、最初にも一度確かめる
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [shouldHideOnScroll]);
 
   return (
     <header
       ref={ref}
       className={cn(
         `sticky top-0 z-40 flex h-auto w-full items-center justify-center bg-background/70 backdrop-blur-lg backdrop-saturate-150 data-[menu-open=true]:border-none`,
+        shouldHideOnScroll && "transition-transform duration-300 motion-reduce:transition-none",
+        // 出るときは初めを速く、隠れるときは終わりを速くする
+        shouldHideOnScroll &&
+          (isHidden
+            ? "-translate-y-full ease-[cubic-bezier(0.4,0,1,1)]"
+            : "ease-[cubic-bezier(0.4,0,0.2,1)]"),
         className,
       )}
       {...restProps}
     >
       <nav
+        ref={navRef}
         className={cn(
           "relative z-40 flex h-16 w-full flex-row flex-nowrap items-center justify-between gap-4 px-6",
           contentClassName,
