@@ -24,7 +24,7 @@ export const TURNSTILE_SITE_KEY =
 export const NAME_MAX_LENGTH = 12;
 /** アバター画像の Storage バケット。制限はマイグレーションでバケットにも設定している */
 export const AVATAR_BUCKET = "avatars";
-export const AVATAR_MAX_SIZE = 2 * 1024 * 1024;
+export const AVATAR_MAX_SIZE = 10 * 1024 * 1024;
 export const AVATAR_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const DISPLAY_ID_MIN_LENGTH = 4;
 export const DISPLAY_ID_MAX_LENGTH = 12;

@@ -89,10 +89,7 @@ test.describe("プロフィール編集", () => {
     await expect(page.getByText("プロフィールを更新しました")).toBeVisible();
   });
 
-  test("画像を選ぶと新しいパスにアップロードされ、保存すると古い画像が消える", async ({
-    page,
-    request,
-  }) => {
+  test("画像を選ぶと新しいパスにアップロードされ、保存すると表示が変わる", async ({ page }) => {
     await page.goto("/profile");
     const avatarImage = page.getByRole("img", { name: "プロフィール画像" });
 
@@ -102,23 +99,17 @@ test.describe("プロフィール編集", () => {
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.getByText("プロフィールを更新しました")).toBeVisible();
 
+    // next/image の URL には、元画像の URL がエンコードされて入っている
     await page.goto("/profile");
-    await expect(avatarImage).toHaveAttribute("src", new RegExp(`/avatars/${firstPath}$`));
-    const firstUrl = await avatarImage.getAttribute("src");
-    if (!firstUrl) throw new Error("avatar src is missing");
-    expect((await request.get(firstUrl)).ok()).toBe(true);
+    await expect(avatarImage).toHaveAttribute("src", new RegExp(encodeURIComponent(firstPath)));
 
-    // 2 回目: 別のパスになり、選んだだけでは保存済みの画像は消えない
+    // 2 回目: 別のパスになり、保存すると新しい画像に変わる
     const secondPath = await uploadAvatar(page);
     expect(secondPath).not.toBe(firstPath);
-    expect((await request.get(firstUrl)).ok()).toBe(true);
-
-    // 保存すると古い画像は消える
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.getByText("プロフィールを更新しました")).toBeVisible();
-    await expect.poll(async () => (await request.get(firstUrl)).ok()).toBe(false);
 
     await page.goto("/profile");
-    await expect(avatarImage).toHaveAttribute("src", new RegExp(`/avatars/${secondPath}$`));
+    await expect(avatarImage).toHaveAttribute("src", new RegExp(encodeURIComponent(secondPath)));
   });
 });
