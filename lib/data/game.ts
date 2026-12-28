@@ -24,17 +24,16 @@ export async function createGame({
   if (createGameResponse.error) throw createGameResponse.error;
   const game = createGameResponse.data;
 
-  await Promise.all(
-    gamePlayers.map(async ({ id, score, rank }) => {
-      const addGamePlayersResponse = await supabase.from("game_players").insert({
-        game_id: game.id,
-        player_id: id,
-        score,
-        rank,
-      });
-      if (addGamePlayersResponse.error) throw addGamePlayersResponse.error;
-    }),
+  // 1 回の insert にまとめ、一部の人の点数だけが保存されることを防ぐ
+  const addGamePlayersResponse = await supabase.from("game_players").insert(
+    gamePlayers.map(({ id, score, rank }) => ({
+      game_id: game.id,
+      player_id: id,
+      score,
+      rank,
+    })),
   );
+  if (addGamePlayersResponse.error) throw addGamePlayersResponse.error;
 }
 
 export async function deleteGame({ gameId }: { gameId: string }): Promise<void> {

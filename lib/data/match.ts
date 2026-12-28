@@ -142,19 +142,14 @@ export async function addMatchPlayers({
   startOrder: number;
 }): Promise<void> {
   const supabase = await createClient();
-  const addMatchPlayerResponses = await Promise.all(
-    playerIds.map((playerId, index) =>
-      supabase.from("match_players").insert({
-        match_id: matchId,
-        player_id: playerId,
-        order: startOrder + index,
-      }),
-    ),
+  const { error } = await supabase.from("match_players").insert(
+    playerIds.map((playerId, index) => ({
+      match_id: matchId,
+      player_id: playerId,
+      order: startOrder + index,
+    })),
   );
-  addMatchPlayerResponses.forEach((response) => {
-    if (response.error) throw response.error;
-  });
-  return;
+  if (error) throw error;
 }
 
 export async function updateMatchPlayer({
