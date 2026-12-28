@@ -2,6 +2,7 @@
 
 import { Avatar, fieldErrorVariants, toast } from "@heroui/react";
 import { CameraIcon, EditIcon } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { AVATAR_ALLOWED_TYPES, AVATAR_MAX_SIZE } from "@/lib/config";
 import { uploadAvatar } from "@/lib/data/user.client";
@@ -85,7 +86,13 @@ export function AvatarInput({
       >
         <Avatar className="size-20">
           {displayUrl ? (
-            <Avatar.Image src={displayUrl} alt="プロフィール画像" />
+            <Image
+              src={displayUrl}
+              alt="プロフィール画像"
+              width={80}
+              height={80}
+              className="size-full object-cover"
+            />
           ) : (
             <Avatar.Fallback>
               <CameraIcon className="size-6" />
