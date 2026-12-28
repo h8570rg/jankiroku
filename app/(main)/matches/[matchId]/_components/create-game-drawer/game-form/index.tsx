@@ -6,18 +6,19 @@ import {
   cn,
   Drawer,
   FieldError,
+  fieldErrorVariants,
+  Fieldset,
   InputGroup,
   Label,
   ListBox,
-  Select,
   Separator,
   TextField,
-  Typography,
 } from "@heroui/react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useActionState } from "react";
 import { Button } from "@/components/button";
 import { Form } from "@/components/form";
+import { Select } from "@/components/select";
 import type { Match } from "@/lib/type";
 import { createSubmitHandler, useForm, withCallbacks } from "@/lib/utils/form";
 import { createGame } from "./actions";
@@ -74,10 +75,13 @@ export function GameForm({
   const hasTiedPlayers = new Set(filledPoints).size < filledPoints.length;
 
   return (
-    <Form className="contents" validationErrors={form.fieldErrors} {...form.props}>
+    <Form className="contents" {...form.props}>
       <Drawer.Body className="space-y-3 p-1">
         {hasTiedPlayers && <TiedPlayersAlert />}
-        <div>
+        <Fieldset
+          className="min-w-0 gap-1"
+          aria-describedby={fields.players.errors ? fields.players.errorId : undefined}
+        >
           <ul className="space-y-2">
             {playersFieldList.map((player, index) => {
               const playerFields = player.getFieldset();
@@ -89,7 +93,7 @@ export function GameForm({
                   <TextField
                     variant="secondary"
                     type="number"
-                    name={playerFields.points.name}
+                    {...playerFields.points.textFieldProps}
                     autoFocus={index === 0}
                   >
                     <div className="flex flex-row items-center gap-2">
@@ -173,17 +177,13 @@ export function GameForm({
             })}
           </ul>
           {fields.players.errors && (
-            <Typography type="body-xs" className="mt-1 whitespace-pre-wrap text-danger">
+            <span className={fieldErrorVariants()} data-visible id={fields.players.errorId}>
               {fields.players.errors.join("\n")}
-            </Typography>
+            </span>
           )}
-        </div>
+        </Fieldset>
         <Separator />
-        <Select
-          variant="secondary"
-          name={fields.crackBoxPlayerId.name}
-          defaultValue={fields.crackBoxPlayerId.defaultValue}
-        >
+        <Select variant="secondary" {...fields.crackBoxPlayerId.selectProps}>
           <div className="flex flex-row items-center gap-2">
             <Label className="grow">飛ばした人</Label>
             <Select.Trigger className="shrink-0 basis-50">

@@ -50,6 +50,15 @@ test.describe("ログイン", () => {
     await expect(page).toHaveURL("/login/verify");
   });
 
+  test("コードの桁数が足りないとバリデーションエラー", async ({ page }) => {
+    await requestOtpFromLoginPage(page, randomEmail());
+    await page.getByRole("textbox", { name: "ログインコード" }).fill("123");
+    await page.getByRole("button", { name: "ログイン", exact: true }).click();
+
+    await expect(page.getByText("6桁のコードを入力してください")).toBeVisible();
+    await expect(page).toHaveURL("/login/verify");
+  });
+
   test("戻るボタンでメールアドレス入力に戻る", async ({ page }) => {
     await requestOtpFromLoginPage(page, randomEmail());
     await page.getByRole("link", { name: "戻る" }).click();
@@ -81,6 +90,22 @@ test.describe("ログイン", () => {
 
     await expect(page.getByText("メールアドレスを正しい形式で入力してください")).toBeVisible();
     await expect(page).toHaveURL("/login");
+  });
+
+  test("メールアドレスが不正なまま欄を離れてもエラーが残り、直すと消える", async ({ page }) => {
+    await page.goto("/login");
+    const email = page.getByRole("textbox", { name: "メールアドレス" });
+    const error = page.getByText("メールアドレスを正しい形式で入力してください");
+
+    await page.getByRole("button", { name: "ログインコードを送信", exact: true }).click();
+    await email.pressSequentially("not-an-email");
+    await expect(error).toBeVisible();
+    await email.press("Tab");
+    await expect(email).not.toBeFocused();
+    await expect(error).toBeVisible();
+
+    await email.fill("valid@example.com");
+    await expect(error).not.toBeVisible();
   });
 
   test("未認証ユーザーは各保護ページにアクセスするとログインページにリダイレクトされる", async ({

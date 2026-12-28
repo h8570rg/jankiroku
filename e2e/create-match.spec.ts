@@ -88,6 +88,35 @@ test.describe("ゲーム作成 - ルール設定", () => {
     await expect(dialog.getByText("ウマを入力してください")).toHaveCount(4);
   });
 
+  test("ウマ カスタム: 小数だとエラー", async ({ page }) => {
+    await openCreateMatchDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+
+    await dialog.locator("label", { hasText: "カスタム" }).nth(0).click();
+    await dialog.getByRole("spinbutton", { name: "1着" }).fill("1.5");
+
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    await expect(dialog.getByText("ウマは整数で入力してください")).toBeVisible();
+  });
+
+  test("ウマ カスタム: エラーのままプリセットに変えるとエラーが隠れて次へ進める", async ({
+    page,
+  }) => {
+    await openCreateMatchDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+    const error = dialog.getByText("ウマを入力してください");
+
+    await dialog.locator("label", { hasText: "カスタム" }).nth(0).click();
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    await expect(error).toHaveCount(4);
+
+    await dialog.locator("label", { hasText: "ゴットー" }).click();
+    await expect(error.filter({ visible: true })).toHaveCount(0);
+
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    await expect(dialog.getByRole("button", { name: "ゲーム開始" })).toBeVisible();
+  });
+
   test("ウマ カスタム: 三麻では3着までの入力で次へ進める", async ({ page }) => {
     await openCreateMatchDrawer(page);
     const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
@@ -112,6 +141,17 @@ test.describe("ゲーム作成 - ルール設定", () => {
 
     await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
     await expect(dialog.getByText("チップレートを入力してください")).toBeVisible();
+  });
+
+  test("チップ カスタム: 小数だとエラー", async ({ page }) => {
+    await openCreateMatchDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+
+    await dialog.locator("label", { hasText: "カスタム" }).nth(1).click();
+    await dialog.getByRole("spinbutton", { name: "カスタム" }).fill("1.5");
+
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    await expect(dialog.getByText("チップレートは整数で入力してください")).toBeVisible();
   });
 
   test("チップ カスタム: 負数だとエラー", async ({ page }) => {
@@ -139,22 +179,48 @@ test.describe("ゲーム作成 - ルール設定", () => {
     await expect(dialog.getByRole("spinbutton", { name: "オカ" })).toHaveValue("30000");
   });
 
-  for (const { value, message } of [
-    { value: "", message: "持ち点を入力してください" },
-    { value: "25050", message: "持ち点は100点単位で入力してください" },
-    { value: "0", message: "持ち点は100以上で入力してください" },
+  for (const { field, value, message } of [
+    { field: "飛び賞", value: "", message: "飛び賞を入力してください" },
+    { field: "飛び賞", value: "1.5", message: "飛び賞は整数で入力してください" },
+    { field: "飛び賞", value: "-1", message: "飛び賞は0以上で入力してください" },
+    { field: "持ち点", value: "", message: "持ち点を入力してください" },
+    { field: "持ち点", value: "25050", message: "持ち点は100点単位で入力してください" },
+    { field: "持ち点", value: "0", message: "持ち点は100以上で入力してください" },
+    { field: "オカ", value: "", message: "オカを入力してください" },
+    { field: "オカ", value: "1.5", message: "オカは整数で入力してください" },
+    { field: "オカ", value: "-1", message: "オカは0以上で入力してください" },
   ]) {
-    test(`持ち点を「${value || "空欄"}」にすると「${message}」`, async ({ page }) => {
+    test(`${field}を「${value || "空欄"}」にすると「${message}」`, async ({ page }) => {
       await openCreateMatchDrawer(page);
       const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
 
       await dialog.getByRole("button", { name: "詳細設定" }).click();
-      await dialog.getByRole("spinbutton", { name: "持ち点" }).fill(value);
+      await dialog.getByRole("spinbutton", { name: field }).fill(value);
 
       await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
       await expect(dialog.getByText(message)).toBeVisible();
     });
   }
+
+  test("不正な値のまま欄を離れてもエラーが残り、直すと次へ進める", async ({ page }) => {
+    await openCreateMatchDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+    const defaultPoints = dialog.getByRole("spinbutton", { name: "持ち点" });
+    const error = dialog.getByText("持ち点は100点単位で入力してください");
+
+    await dialog.getByRole("button", { name: "詳細設定" }).click();
+    await defaultPoints.fill("25050");
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    await defaultPoints.pressSequentially("1");
+    await defaultPoints.press("Tab");
+    await expect(defaultPoints).not.toBeFocused();
+    await expect(error).toBeVisible();
+
+    await defaultPoints.fill("25000");
+    await expect(error).not.toBeVisible();
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    await expect(dialog.getByRole("button", { name: "ゲーム開始" })).toBeVisible();
+  });
 
   test("三麻に切り替えると持ち点のデフォルトが35000になる", async ({ page }) => {
     await openCreateMatchDrawer(page);
@@ -193,6 +259,27 @@ test.describe("ゲーム作成 - プレイヤー選択", () => {
     await expect(dialog.getByText("プレイヤーを4人以上選択してください")).toBeVisible();
   });
 
+  test("プレイヤー不足のエラーは、足りない間は残り、人数がそろうと消える", async ({ page }) => {
+    await goToPlayerStep(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+    const error = dialog.getByText("プレイヤーを4人以上選択してください");
+    const togglePlayer = (name: string) =>
+      dialog.getByRole("option", { name: new RegExp(name) }).click();
+
+    await dialog.getByRole("button", { name: "ゲーム開始" }).click();
+    await expect(error).toBeVisible();
+
+    await togglePlayer(TEST_USERS.alice.name);
+    await togglePlayer(TEST_USERS.bob.name);
+    await expect(error).toBeVisible();
+
+    await togglePlayer(TEST_USERS.carol.name);
+    await expect(error).not.toBeVisible();
+
+    await togglePlayer(TEST_USERS.carol.name);
+    await expect(error).toBeVisible();
+  });
+
   test("ユーザー検索結果から追加・削除できる", async ({ page }) => {
     await goToPlayerStep(page);
     const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
@@ -229,6 +316,25 @@ test.describe("ゲーム作成 - プレイヤー選択", () => {
 
     await modal.getByRole("button", { name: "決定" }).click();
     await expect(modal.getByText("名前を入力してください")).toBeVisible();
+  });
+
+  test("新規プレイヤー作成: 空白だけで欄を離れてもエラーが残り、直すと消える", async ({ page }) => {
+    await goToPlayerStep(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+
+    await dialog.getByRole("option", { name: "新規プレイヤー作成" }).click();
+    const modal = page.getByRole("dialog", { name: "新規プレイヤー作成" });
+    const name = modal.getByRole("textbox");
+    const error = modal.getByText("名前を入力してください");
+
+    await modal.getByRole("button", { name: "決定" }).click();
+    await name.pressSequentially(" ");
+    await name.press("Tab");
+    await expect(name).not.toBeFocused();
+    await expect(error).toBeVisible();
+
+    await name.fill("仮名");
+    await expect(error).not.toBeVisible();
   });
 
   test("新規プレイヤー作成: 名前が長すぎるとエラー", async ({ page }) => {
@@ -290,6 +396,26 @@ test.describe("ゲーム作成 - 完了フロー", () => {
     const ruleModal = page.getByRole("dialog", { name: "ルール" });
     await expect(ruleModal).toBeVisible();
     await expect(ruleModal.getByText("4人")).toBeVisible();
+  });
+
+  test("外して選び直したプレイヤーは最後に並ぶ", async ({ page }) => {
+    await openCreateMatchDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
+    const { me, alice, bob, carol } = TEST_USERS;
+
+    await dialog.getByRole("button", { name: "プレイヤー選択へ" }).click();
+    for (const { name } of [alice, bob, carol, alice, alice]) {
+      await dialog.getByRole("option", { name: new RegExp(name) }).click();
+    }
+    await dialog.getByRole("button", { name: "ゲーム開始" }).click();
+    await expect(page).toHaveURL(/\/matches\/[a-f0-9-]+/);
+
+    await page.getByRole("button", { name: "結果を入力する" }).click();
+    const inputs = page.getByRole("dialog", { name: "結果入力" }).getByRole("spinbutton");
+    await expect(inputs).toHaveCount(4);
+    for (const [index, { name }] of [me, bob, carol, alice].entries()) {
+      await expect(inputs.nth(index)).toHaveAccessibleName(name);
+    }
   });
 
   test("三麻・プレイヤー3人でゲームを開始できる", async ({ page }) => {

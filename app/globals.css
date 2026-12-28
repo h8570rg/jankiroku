@@ -32,6 +32,11 @@
     @apply size-6;
   }
 
+  /* 複数のエラーを改行して並べる */
+  .field-error {
+    @apply whitespace-pre-wrap;
+  }
+
   .input-otp {
     @apply w-fit;
   }
