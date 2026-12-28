@@ -93,7 +93,9 @@ export async function getMatch({ matchId }: { matchId: string }): Promise<Match>
 }
 
 /**
- * 自分が参加している成績表を新しい順に取得する。
+ * 自分の成績表を新しい順に取得する。
+ * 自分のものへの絞り込みは RLS（参加者または作成者だけが読める）に任せている。
+ * RLS で読める範囲を広げるときは、ここに参加者の条件を足す。
  * `before` を渡すと、その created_at より古いものだけを返す。
  */
 export async function getMatches({
@@ -104,32 +106,25 @@ export async function getMatches({
   limit: number;
 }): Promise<Match[]> {
   const supabase = await createClient();
-  const user = await getUser();
 
   // matches を起点にすると、created_at の索引順に読んで limit 件で止まる。
   // match_players を起点にすると、参加している全成績表を組み立ててから並び替えるため遅い。
   let query = supabase
     .from("matches")
-    // match_players を 2 回埋め込むので、並び替えの指定先が混ざらないよう両方に別名を付ける
-    .select(
-      "*, me:match_players!inner(), players:match_players(*, profiles!inner(*)), rules(*), games(*, game_players(*))",
-    )
-    .eq("me.player_id", user.id);
+    .select("*, match_players(*, profiles!inner(*)), rules(*), games(*, game_players(*))");
   if (before) {
     query = query.lt("created_at", before);
   }
 
   const matchesResponse = await query
     .order("created_at", { ascending: false })
-    .order("order", { referencedTable: "players", ascending: true })
+    .order("order", { referencedTable: "match_players", ascending: true })
     .order("created_at", { referencedTable: "games", ascending: true })
     .limit(limit);
 
   if (matchesResponse.error) throw matchesResponse.error;
 
-  return matchesResponse.data.map(({ players, ...match }) =>
-    formatMatch({ ...match, match_players: players }),
-  );
+  return matchesResponse.data.map(formatMatch);
 }
 
 export async function addMatchPlayers({
