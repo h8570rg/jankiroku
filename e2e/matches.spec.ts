@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   SEED_ALICE_ONLY_MATCH_ID,
+  SEED_INCOMPLETE_MATCH_ID,
   SEED_OLDEST_MATCH_ID,
   SEED_PAST_MATCH_IDS_NEWEST_FIRST,
 } from "./helpers";
@@ -19,6 +20,17 @@ test.describe("成績表 一覧ページ", () => {
     const ids = matches.map(({ id }) => id);
     expect(ids).toHaveLength(20);
     expect(ids).not.toContain(SEED_ALICE_ONLY_MATCH_ID);
+  });
+
+  // 成績表はルールや参加者より先に保存されるため、その間に一覧を開いてもエラーにならないことを確かめる
+  test("作成途中の成績表は一覧から除かれる", async ({ page }) => {
+    const response = await page.request.get("/api/matches", {
+      params: { before: "2020-02-01T00:00:00Z" },
+    });
+    expect(response.ok()).toBe(true);
+
+    const matches: { id: string }[] = await response.json();
+    expect(matches.map(({ id }) => id)).not.toContain(SEED_INCOMPLETE_MATCH_ID);
   });
 
   test("成績表が新しい順に並び、スクロールすると続きが読み込まれる", async ({ page }) => {

@@ -73,6 +73,22 @@ INSERT INTO auth.users (
   '',
   false, false
 ),
+-- friends.spec.ts だけがフレンドの追加・削除に使う
+(
+  '00000000-0000-0000-0000-000000000000',
+  '77777777-7777-7777-7777-777777777777',
+  'authenticated', 'authenticated',
+  'ellen@example.com',
+  '',
+  now(),
+  '{"provider":"email","providers":["email"]}',
+  '{}',
+  now(), now(),
+  '', '',
+  '', '', '',
+  '',
+  false, false
+),
 -- 新規サインアップ直後の想定（display_id, name は NULL のまま）
 (
   '00000000-0000-0000-0000-000000000000',
@@ -149,6 +165,9 @@ WHERE user_id = '33333333-3333-3333-3333-333333333333';
 UPDATE public.profiles
   SET display_id = 'carol123', name = 'キャロル'
 WHERE user_id = '44444444-4444-4444-4444-444444444444';
+UPDATE public.profiles
+  SET display_id = 'ellen123', name = 'エレン'
+WHERE user_id = '77777777-7777-7777-7777-777777777777';
 
 -- testuser のフレンドとして alice, bob, carol を登録
 -- （検索不要でデフォルトフレンド一覧から選択できるようにするため）
@@ -281,6 +300,26 @@ INSERT INTO public.rules (
   '11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111'
 );
 
+-- E2E用の事前マッチ（上と同じ四麻ルール・5人参加）。game-reorder.spec.ts のみが書き込む
+INSERT INTO public.matches (id, created_by, created_at) VALUES
+  ('0d000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', now());
+
+INSERT INTO public.match_players (match_id, player_id, "order") VALUES
+  ('0d000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 0),
+  ('0d000000-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 1),
+  ('0d000000-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 2),
+  ('0d000000-0000-0000-0000-000000000001', '44444444-4444-4444-4444-444444444444', 3),
+  ('0d000000-0000-0000-0000-000000000001', '00000000-6666-6666-6666-666666666666', 4);
+
+INSERT INTO public.rules (
+  match_id, players_count, rate, default_points, default_calc_points,
+  crack_box_bonus, chip_rate, calc_method, incline, created_by, updated_by
+) VALUES (
+  '0d000000-0000-0000-0000-000000000001', 4, 0, 25000, 30000,
+  10000, 0, 'round', '0_0_0_0',
+  '11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111'
+);
+
 -- E2E用: testuser 非参加の対局（アリス単独）。RLS で testuser から見えないことを確認する
 -- created_at は 2020-01-15。E2E はこの直後の日時から一覧を取得し、含まれないことを確かめる
 INSERT INTO public.matches (id, created_by, created_at) VALUES
@@ -357,6 +396,14 @@ SELECT
   10000, 0, 'round', '0_0_0',
   '11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111'
 FROM generate_series(1, 25) AS n;
+
+-- E2E用: 作成途中の対局（ルールと参加者が未保存）。一覧がエラーにならず、除かれることを確認する
+INSERT INTO public.matches (id, created_by, created_at) VALUES
+  (
+    '0e000000-0000-0000-0000-000000000001',
+    '11111111-1111-1111-1111-111111111111',
+    '2020-01-20 12:00:00+09'
+  );
 
 -- E2E用: 半荘の表示順確認用マッチ（三麻・3人・3半荘入力済み）
 -- game-order テストのみが書き込む（他の E2E テストと分離）

@@ -10,9 +10,14 @@ const PNG_1PX = Buffer.from(
 async function uploadAvatar(page: Page) {
   const avatarPath = page.locator('input[name="avatarPath"]');
   const before = await avatarPath.inputValue();
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({ name: "avatar.png", mimeType: "image/png", buffer: PNG_1PX });
+  // hydration の前に選んだファイルは無視されるため、ボタンがファイル選択を開くまで待つ
+  await expect(async () => {
+    const [fileChooser] = await Promise.all([
+      page.waitForEvent("filechooser", { timeout: 1000 }),
+      page.getByRole("button", { name: "プロフィール画像を変更" }).click(),
+    ]);
+    await fileChooser.setFiles({ name: "avatar.png", mimeType: "image/png", buffer: PNG_1PX });
+  }).toPass();
   await expect(avatarPath).not.toHaveValue(before);
   await expect(page.getByRole("button", { name: "保存", exact: true })).toBeEnabled();
   return avatarPath.inputValue();

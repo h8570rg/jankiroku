@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { SEED_4RULE_5PLAYER_MATCH_URL, TEST_USERS } from "./helpers";
+import { SEED_GAME_REORDER_MATCH_URL, TEST_USERS } from "./helpers";
 
 // 四麻ルール・5人参加（持ち点25000・オカ30000・ウマなし・飛び賞10000）。点数の入力単位は100点
 // ウマがなくても1着にはオカが付くため、同点の並び順は保存後の得点で確かめられる
@@ -52,7 +52,7 @@ async function expectSavedScores(page: Page, scores: string[]) {
 
 test.describe("結果入力の並び替え (四麻ルール・5人参加)", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(SEED_4RULE_5PLAYER_MATCH_URL);
+    await page.goto(SEED_GAME_REORDER_MATCH_URL);
     await openDrawer(page);
   });
 
@@ -199,7 +199,7 @@ test.describe("結果入力の並び替え (四麻ルール・5人参加)", () =
 
 test.describe("結果入力の飛び賞 (四麻ルール・5人参加)", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(SEED_4RULE_5PLAYER_MATCH_URL);
+    await page.goto(SEED_GAME_REORDER_MATCH_URL);
     await openDrawer(page);
   });
 

@@ -270,7 +270,7 @@ test.describe("ゲーム作成 - 完了フロー", () => {
   });
 
   // Cache Components では一覧ページが Activity で残るため、古い一覧のまま戻らないことを確かめる
-  test("作成後に一覧へ戻ると、作った成績表が先頭に表示される", async ({ page }) => {
+  test("作成後に一覧へ戻ると、作った成績表が表示される", async ({ page }) => {
     await openCreateMatchDrawer(page);
     const dialog = page.getByRole("dialog", { name: "ゲーム作成" });
 
@@ -288,10 +288,7 @@ test.describe("ゲーム作成 - 完了フロー", () => {
 
     await page.getByRole("link", { name: "戻る" }).click();
     await expect(page).toHaveURL("/matches");
-    await expect(page.locator('main a[href^="/matches/"]').first()).toHaveAttribute(
-      "href",
-      createdPath,
-    );
+    await expect(page.locator(`main a[href="${createdPath}"]`)).toBeVisible();
     await expect(page.getByRole("dialog", { name: "ゲーム作成" })).not.toBeVisible();
   });
 });

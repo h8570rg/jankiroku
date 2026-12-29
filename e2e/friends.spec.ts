@@ -40,24 +40,19 @@ test.describe("フレンド管理", () => {
     await expect(page.getByText("見つかりませんでした")).toBeVisible();
   });
 
-  // 削除したフレンドを追加し直して、元の状態に戻す
-  test("フレンドを削除し、検索結果から追加し直せる", async ({ page }) => {
-    const { alice } = TEST_USERS;
-    await page.goto("/friends");
-    await expect(page.getByText(alice.name)).toBeVisible();
-
-    const aliceRow = page.getByRole("listitem").filter({ hasText: alice.name });
-    await aliceRow.getByRole("button", { name: "フレンドメニュー" }).click();
-    await page.getByRole("menuitem", { name: "削除" }).click();
-    await expect(page.getByText(alice.name)).not.toBeVisible();
-
+  // 他のテストが選ぶフレンドを減らさないように、専用のユーザーを追加してから削除する
+  test("検索結果からフレンドに追加し、一覧から削除できる", async ({ page }) => {
+    const { ellen } = TEST_USERS;
     await page.goto("/friends/add");
-    await page.getByRole("searchbox", { name: /検索|ユーザーID/ }).fill(alice.displayId);
-    await expect(page.getByText(alice.name)).toBeVisible();
+    await page.getByRole("searchbox", { name: /検索|ユーザーID/ }).fill(ellen.displayId);
+    await expect(page.getByText(ellen.name)).toBeVisible();
     await page.getByRole("button", { name: "追加", exact: true }).click();
     await expect(page.getByText("追加済み")).toBeVisible();
 
     await page.goto("/friends");
-    await expect(page.getByText(alice.name)).toBeVisible();
+    const row = page.getByRole("listitem").filter({ hasText: ellen.name });
+    await row.getByRole("button", { name: "フレンドメニュー" }).click();
+    await page.getByRole("menuitem", { name: "削除" }).click();
+    await expect(page.getByText(ellen.name)).not.toBeVisible();
   });
 });
