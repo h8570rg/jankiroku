@@ -210,7 +210,7 @@ playwright.config.ts  # Playwright設定
 
 # CI
 
-PR ごとに GitHub Actions（`.github/workflows/ci.yaml`）で次の 3 つを実行します。今は merge の必須条件ではありません。
+PR ごとに GitHub Actions（`.github/workflows/ci.yaml`）で次の 3 つを実行します。すべて成功しないと merge できません。
 
 | ジョブ       | 内容                                                                                                    |
 | ------------ | ------------------------------------------------------------------------------------------------------- |
