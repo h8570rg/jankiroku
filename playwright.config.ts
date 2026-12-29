@@ -6,10 +6,11 @@ nextEnv.loadEnvConfig(process.cwd());
 export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   testDir: "./e2e",
-  // global-setup で投入した Supabase の seed を全テストで共有しているため、
-  // 並列化すると同一レコードへの書き込みが競合する。よって 1 ワーカーで順次実行する。
+  // seed の成績表やユーザーは全テストで共有する。同じファイルのテストは同じ成績表に書き込むため、
+  // ファイル単位で並列に実行する。別のファイルが書き込む成績表やフレンドは共有しないこと。
   fullyParallel: false,
-  workers: 1,
+  // CI は 4 コアで、開発サーバーと DB も同じマシンで動くため控えめにする
+  workers: process.env.CI ? 2 : 4,
   // CI は手元より遅く、まれに時間切れで落ちるため 1 回だけ再試行する
   retries: process.env.CI ? 1 : 0,
   reporter: [
@@ -22,6 +23,8 @@ export default defineConfig({
     ...devices["Pixel 7"],
     baseURL: `http://localhost:${process.env.E2E_PORT}`,
     trace: "on-first-retry",
+    // ドロワーなどのアニメーション中はクリックが待たされるため、止めて実行する
+    contextOptions: { reducedMotion: "reduce" },
   },
 
   projects: [

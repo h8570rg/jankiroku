@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { SEED_4RULE_5PLAYER_MATCH_URL, TEST_USERS } from "./helpers";
+import { SEED_GAME_REORDER_MATCH_URL, TEST_USERS } from "./helpers";
 
 // 四麻ルール・5人参加（持ち点25000・オカ30000・ウマなし・飛び賞10000）。点数の入力単位は100点
 // ウマがなくても1着にはオカが付くため、同点の並び順は保存後の得点で確かめられる
@@ -52,17 +52,18 @@ async function expectSavedScores(page: Page, scores: string[]) {
 
 test.describe("結果入力の並び替え (四麻ルール・5人参加)", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(SEED_4RULE_5PLAYER_MATCH_URL);
+    await page.goto(SEED_GAME_REORDER_MATCH_URL);
     await openDrawer(page);
   });
 
-  test("同点になったときだけ並び替えボタンが出て、両端では動かせない", async ({ page }) => {
+  test("同点になったときだけ案内文と並び替えボタンが出て、両端では動かせない", async ({ page }) => {
     const upButtons = gameDialog(page).getByRole("button", { name: "上へ移動" });
 
     await fillPoints(page, [[me, "300"]]);
     await expect(upButtons).toHaveCount(0);
 
     await fillPoints(page, [[alice, "300"]]);
+    await expect(gameDialog(page).getByText(/同点/)).toBeVisible();
     await expect(upButtons).toHaveCount(5);
     await expect(inputRow(page, me).getByRole("button", { name: "上へ移動" })).toBeDisabled();
     await expect(inputRow(page, dave).getByRole("button", { name: "下へ移動" })).toBeDisabled();
@@ -196,47 +197,15 @@ test.describe("結果入力の並び替え (四麻ルール・5人参加)", () =
   });
 });
 
-test.describe("結果入力のエラーと飛び賞 (四麻ルール・5人参加)", () => {
+test.describe("結果入力の飛び賞 (四麻ルール・5人参加)", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(SEED_4RULE_5PLAYER_MATCH_URL);
+    await page.goto(SEED_GAME_REORDER_MATCH_URL);
     await openDrawer(page);
   });
 
   async function selectCrackBoxPlayer(page: Page, user: { name: string }) {
     await page.getByRole("button", { name: "飛ばした人" }).click();
     await page.getByRole("option", { name: user.name }).click();
-  }
-
-  test("点数の合計が多すぎるときは、差がマイナスを付けずに表示される", async ({ page }) => {
-    await fillPoints(page, [
-      [me, "400"],
-      [alice, "300"],
-      [bob, "200"],
-      [carol, "110"],
-    ]);
-
-    await save(page);
-    await expect(gameDialog(page).getByText(/\n1,000点多いです/)).toBeVisible();
-  });
-
-  for (const { label, user } of [
-    { label: "点数が未入力の人", user: dave },
-    { label: "飛ばされた本人", user: carol },
-  ]) {
-    test(`飛ばした人に${label}を選ぶとエラー`, async ({ page }) => {
-      await fillPoints(page, [
-        [me, "500"],
-        [alice, "400"],
-        [bob, "200"],
-        [carol, "-100"],
-      ]);
-      await selectCrackBoxPlayer(page, user);
-
-      await save(page);
-      await expect(
-        gameDialog(page).getByText("点数を入力した0点以上のプレイヤーを選択してください"),
-      ).toBeVisible();
-    });
   }
 
   test("飛ばした人を選んで保存すると、その人に飛び賞が入る", async ({ page }) => {

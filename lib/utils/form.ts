@@ -68,15 +68,19 @@ export const withCallbacks = <Args extends unknown[], T extends SubmissionResult
     const reference = callbacks?.onStart?.();
     const result = await promise;
 
-    if (reference) {
-      callbacks?.onEnd?.(reference);
-    }
-    if (!result.error) {
-      callbacks?.onSuccess?.(result);
-    }
-    if (result.error) {
-      callbacks?.onError?.(result);
-    }
+    // await の後の更新は transition から外れ、refresh() のデータより先に画面へ出てしまう。
+    // 包み直して、ドロワーを閉じるなどの更新を最新のデータと同時に反映する。
+    startTransition(() => {
+      if (reference) {
+        callbacks?.onEnd?.(reference);
+      }
+      if (!result.error) {
+        callbacks?.onSuccess?.(result);
+      }
+      if (result.error) {
+        callbacks?.onError?.(result);
+      }
+    });
 
     return result;
   };
