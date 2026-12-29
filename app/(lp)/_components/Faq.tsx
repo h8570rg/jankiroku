@@ -1,5 +1,3 @@
-"use client";
-
 import { Accordion } from "@heroui/react";
 
 export function Faq({ faqs }: { faqs: { key: string; question: string; answer: string }[] }) {

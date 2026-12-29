@@ -1,13 +1,10 @@
-"use client";
-
 import { Skeleton } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import { ChevronLeft } from "lucide-react";
 import NextLink from "next/link";
-import { buttonVariants } from "@/components/button";
 
 /**
  * 成績表の読み込み中。ヘッダーと表の形をそのまま残し、戻るボタンだけは先に押せるようにする。
- * buttonVariants がクライアントの関数なので Client Component にしている。
  */
 export default function MatchLoading() {
   return (

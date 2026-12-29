@@ -1,15 +1,14 @@
 import { Card, Typography } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import type { Metadata } from "next";
 import Image from "next/image";
 import NextLink from "next/link";
 import Logo from "@/components/logo";
-import { Navbar, NavbarBrand, NavbarContent } from "@/components/navbar";
+import { Navbar, NavbarBrand, NavbarContent, NavbarItem } from "@/components/navbar";
 import { SERVICE_NAME, SUPPORT_EMAIL } from "@/lib/config";
 import { getURL } from "@/lib/utils/url";
 import match from "./_assets/match.png";
 import { Faq } from "./_components/Faq";
-import { HeroCtaLinks } from "./_components/HeroCtaLinks";
-import { NavbarActions } from "./_components/NavbarActions";
 
 const features = [
   {
@@ -167,7 +166,11 @@ export default function LandingPage() {
           <Logo className="text-lg" />
         </NavbarBrand>
         <NavbarContent as="div" justify="end">
-          <NavbarActions />
+          <NavbarItem>
+            <NextLink className={buttonVariants({ size: "sm", variant: "tertiary" })} href="/login">
+              ログイン
+            </NextLink>
+          </NavbarItem>
         </NavbarContent>
       </Navbar>
 
@@ -194,7 +197,20 @@ export default function LandingPage() {
             <wbr />
             成績を自動で計算します
           </Typography>
-          <HeroCtaLinks />
+          <div className="flex justify-center gap-4">
+            <NextLink className={buttonVariants({ size: "lg", variant: "primary" })} href="/login">
+              今すぐ始める
+            </NextLink>
+            <a
+              className={buttonVariants({
+                size: "lg",
+                variant: "outline",
+              })}
+              href="#features"
+            >
+              詳しく見る
+            </a>
+          </div>
           <div className="mx-auto mt-12 h-120 w-4/5 max-w-125">
             <Image
               src={match}
