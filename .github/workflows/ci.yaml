@@ -14,7 +14,6 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
 
     env:
       # next.config.ts が読み込み時に参照する。接続はしないのでダミーでよい
@@ -27,44 +26,35 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # pnpm run lint は --fix 付きで自動修正してしまうため、直接呼ぶ
-      - run: pnpm exec oxlint
+      - run: pnpm run lint
       - run: pnpm run type
-        if: ${{ !cancelled() }}
       - run: pnpm run test
-        if: ${{ !cancelled() }}
 
   migrations:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+
+      # version を省略すると pnpm-lock.yaml の supabase (devDependency) と同じバージョンが入る
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
 
       # 空の DB に全 migration と seed を適用する
-      - run: pnpm run supabase:start
+      - name: Start Supabase local development setup
+        run: supabase db start
 
       - name: Verify schema coverage
-        run: pnpm exec supabase db diff --strict-coverage
+        run: supabase db diff --strict-coverage
 
       - name: Verify generated types are checked in
-        if: ${{ !cancelled() }}
         run: |
-          pnpm run supabase:type
+          supabase gen types typescript > lib/database.types.ts
           git diff --exit-code lib/database.types.ts
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -72,7 +62,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run supabase:start

@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p 3002",
-    "lint": "oxlint --fix",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "check": "oxlint --fix && oxfmt",
     "type": "next typegen && tsc --noEmit",
@@ -27,7 +28,7 @@
     "supabase:migration": "supabase migration new",
     "supabase:diff": "supabase db diff --schema public",
     "supabase:push": "supabase db push --remote",
-    "supabase:type": "supabase gen types typescript > lib/database.types.ts && oxfmt lib/database.types.ts"
+    "supabase:type": "supabase gen types typescript > lib/database.types.ts"
   },
   "dependencies": {
     "@conform-to/react": "1.21.5",
