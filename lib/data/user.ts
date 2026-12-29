@@ -12,15 +12,14 @@ import type { User, UserProfile } from "@/lib/type";
  */
 export async function getUser(): Promise<User> {
   const supabase = await createClient();
-  const userResponse = await supabase.auth.getUser();
-  if (userResponse.error) {
-    const { error } = userResponse;
+  const { data, error } = await supabase.auth.getUser();
+  if (error) {
     if (isAuthSessionMissingError(error) || error.code === "user_not_found") {
       redirect("/login");
     }
     throw error;
   }
-  return userResponse.data.user;
+  return data.user;
 }
 
 /**
@@ -31,9 +30,12 @@ export async function getNullableUserProfile(): Promise<UserProfile | null> {
   const supabase = await createClient();
   const user = await getUser();
 
-  const profileResponse = await supabase.from("profiles").select().eq("id", user.id).maybeSingle();
-  if (profileResponse.error) throw profileResponse.error;
-  const row = profileResponse.data;
+  const { data: row } = await supabase
+    .from("profiles")
+    .select()
+    .eq("id", user.id)
+    .maybeSingle()
+    .throwOnError();
   if (!row || row.name === null || row.display_id === null) {
     return null;
   }
@@ -79,15 +81,15 @@ export async function updateUserProfile({
   const supabase = await createClient();
   const user = await getUser();
 
-  const currentResponse = await supabase
+  const { data: current } = await supabase
     .from("profiles")
     .select("avatar_path")
     .eq("id", user.id)
-    .single();
-  if (currentResponse.error) throw currentResponse.error;
-  const previousAvatarPath = currentResponse.data.avatar_path;
+    .single()
+    .throwOnError();
+  const previousAvatarPath = current.avatar_path;
 
-  const updatedResponse = await supabase
+  const { data: row, error } = await supabase
     .from("profiles")
     .update({
       name,
@@ -97,13 +99,12 @@ export async function updateUserProfile({
     .eq("id", user.id)
     .select()
     .single();
-  if (updatedResponse.error) {
-    if (updatedResponse.error.code === "23505") {
+  if (error) {
+    if (error.code === "23505") {
       return { success: false, error: { code: "DISPLAY_ID_TAKEN" } };
     }
-    throw updatedResponse.error;
+    throw error;
   }
-  const row = updatedResponse.data;
   if (row.name === null || row.display_id === null) {
     throw new Error("Updated user profile is missing name or display_id");
   }

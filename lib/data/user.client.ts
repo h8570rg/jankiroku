@@ -17,16 +17,15 @@ export async function uploadAvatar(file: File): Promise<string> {
   // Supabase のクライアントは大きいので、画像を選ぶまで読み込まない
   const { createClient } = await import("@/lib/supabase/client");
   const supabase = createClient();
-  const userResponse = await supabase.auth.getUser();
-  if (userResponse.error) throw userResponse.error;
-  const user = userResponse.data.user;
+  const { data, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
 
-  const path = `${user.id}/${crypto.randomUUID()}`;
+  const path = `${data.user.id}/${crypto.randomUUID()}`;
 
-  const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, {
+  const { error: uploadError } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, {
     cacheControl: String(AVATAR_CACHE_SECONDS),
   });
-  if (error) throw error;
+  if (uploadError) throw uploadError;
 
   return path;
 }

@@ -23,54 +23,39 @@ export async function createMatch({
   playersCount: number;
   rate: number;
   incline: string;
-  playerIds?: string[];
+  playerIds: string[];
 }): Promise<{
   id: string;
 }> {
   const supabase = await createClient();
   const user = await getUser();
 
-  const createMatchResponse = await supabase
+  const { data: match } = await supabase
     .from("matches")
     .insert({ created_by: user.id })
     .select()
-    .single();
-  if (createMatchResponse.error) throw createMatchResponse.error;
-  const match = createMatchResponse.data;
+    .single()
+    .throwOnError();
 
-  const matchPlayerRows =
-    playerIds && playerIds.length > 0
-      ? playerIds.map((playerId, index) => ({
-          match_id: match.id,
-          player_id: playerId,
-          order: index,
-        }))
-      : [
-          {
-            match_id: match.id,
-            player_id: user.id,
-            order: 0,
-          },
-        ];
-
-  const [createRuleResponse, createMatchPlayerResponse] = await Promise.all([
-    supabase.from("rules").insert({
-      calc_method: calcMethod,
-      chip_rate: chipRate,
-      crack_box_bonus: crackBoxBonus,
-      default_calc_points: defaultCalcPoints,
-      default_points: defaultPoints,
-      match_id: match.id,
-      players_count: playersCount,
-      rate,
-      incline,
-      created_by: user.id,
-      updated_by: user.id,
-    }),
-    supabase.from("match_players").insert(matchPlayerRows),
+  await Promise.all([
+    supabase
+      .from("rules")
+      .insert({
+        calc_method: calcMethod,
+        chip_rate: chipRate,
+        crack_box_bonus: crackBoxBonus,
+        default_calc_points: defaultCalcPoints,
+        default_points: defaultPoints,
+        match_id: match.id,
+        players_count: playersCount,
+        rate,
+        incline,
+        created_by: user.id,
+        updated_by: user.id,
+      })
+      .throwOnError(),
+    addMatchPlayers({ matchId: match.id, playerIds, startOrder: 0 }),
   ]);
-  if (createRuleResponse.error) throw createRuleResponse.error;
-  if (createMatchPlayerResponse.error) throw createMatchPlayerResponse.error;
   return {
     id: match.id,
   };
@@ -78,16 +63,15 @@ export async function createMatch({
 
 export async function getMatch({ matchId }: { matchId: string }): Promise<Match> {
   const supabase = await createClient();
-  const matchResult = await supabase
+  const { data: match } = await supabase
     .from("matches")
     .select("*, match_players(*, profiles!inner(*)), rules(*), games(*, game_players(*))")
     .eq("id", matchId)
     .order("order", { referencedTable: "match_players", ascending: true })
     // 埋め込みの games は順序保証がないため、作成順で並べる（表示上の「n半荘目」になる）
     .order("created_at", { referencedTable: "games", ascending: true })
-    .single();
-  if (matchResult.error) throw matchResult.error;
-  const match = matchResult.data;
+    .single()
+    .throwOnError();
 
   return formatMatch(match);
 }
@@ -119,15 +103,14 @@ export async function getMatches({
     query = query.lt("created_at", before);
   }
 
-  const matchesResponse = await query
+  const { data: matches } = await query
     .order("created_at", { ascending: false })
     .order("order", { referencedTable: "match_players", ascending: true })
     .order("created_at", { referencedTable: "games", ascending: true })
-    .limit(limit);
+    .limit(limit)
+    .throwOnError();
 
-  if (matchesResponse.error) throw matchesResponse.error;
-
-  return matchesResponse.data.map(formatMatch);
+  return matches.map(formatMatch);
 }
 
 export async function addMatchPlayers({
@@ -140,14 +123,16 @@ export async function addMatchPlayers({
   startOrder: number;
 }): Promise<void> {
   const supabase = await createClient();
-  const { error } = await supabase.from("match_players").insert(
-    playerIds.map((playerId, index) => ({
-      match_id: matchId,
-      player_id: playerId,
-      order: startOrder + index,
-    })),
-  );
-  if (error) throw error;
+  await supabase
+    .from("match_players")
+    .insert(
+      playerIds.map((playerId, index) => ({
+        match_id: matchId,
+        player_id: playerId,
+        order: startOrder + index,
+      })),
+    )
+    .throwOnError();
 }
 
 export async function updateMatchPlayer({
@@ -160,16 +145,14 @@ export async function updateMatchPlayer({
   chipCount: number | null;
 }): Promise<void> {
   const supabase = await createClient();
-  const updateMatchPlayerResponse = await supabase
+  await supabase
     .from("match_players")
     .update({
       chip_count: chipCount,
     })
     .eq("match_id", matchId)
-    .eq("player_id", playerId);
-  if (updateMatchPlayerResponse.error) throw updateMatchPlayerResponse.error;
-
-  return;
+    .eq("player_id", playerId)
+    .throwOnError();
 }
 
 const formatMatch = (match: {
