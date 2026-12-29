@@ -28,7 +28,7 @@ export default function PrivacyPage() {
       <main className="mx-auto w-full max-w-2xl px-4 pb-16">
         <div className="mb-4 flex items-center gap-1">
           <BackButton />
-          <Typography type="h1" className="heading-1">
+          <Typography type="h1" className="text-lg">
             プライバシーポリシー
           </Typography>
         </div>

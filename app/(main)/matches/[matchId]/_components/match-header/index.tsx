@@ -1,10 +1,11 @@
 "use client";
 
-import { useOverlayState } from "@heroui/react";
+import { Typography, useOverlayState } from "@heroui/react";
 import { ChevronLeft, FileText, UserPlus } from "lucide-react";
 import NextLink from "next/link";
 import { Button, buttonVariants } from "@/components/button";
 import type { Match, Player } from "@/lib/type";
+import { formatMatchDate } from "@/lib/utils/date";
 import { PlayersDrawer } from "../players-drawer";
 import { RuleModal } from "../rule-modal";
 
@@ -31,8 +32,10 @@ export function MatchHeader({
           >
             <ChevronLeft />
           </NextLink>
-          {/* TODO: fetch */}
-          {/* <p>{displayDate}</p> */}
+          <Typography type="h1" className="text-lg">
+            {formatMatchDate(match.createdAt)}
+            <span className="sr-only">の成績表</span>
+          </Typography>
         </div>
         <div className="flex items-center gap-0.5">
           <Button

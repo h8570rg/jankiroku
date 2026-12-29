@@ -14,7 +14,7 @@ export default function AddFriendPage({ searchParams }: { searchParams: SearchPa
     <div>
       <div className="mb-4 flex items-center gap-1">
         <BackButton />
-        <Typography type="h1" className="heading-1">
+        <Typography type="h1" className="text-lg">
           フレンド追加
         </Typography>
       </div>
