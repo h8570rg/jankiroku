@@ -124,8 +124,7 @@ pnpm run supabase:type
 
 スキーマ変更は local で確定した migration だけを当てる。PR 中のスキーマ検証は local で行う。
 
-`main` への push で GitHub Actions（`.github/workflows/production.yaml`）が本番プロジェクトへ `db push` する。  
-Next.js を Vercel で promote するタイミングとは別で、マージした時点で DB だけ先に更新される。
+`main` への push で GitHub Actions（`.github/workflows/production.yaml`）が本番プロジェクトへ `db push` する。
 
 CI が使えない緊急時だけ、手元から（**本番に直接適用されるので注意**。`supabase:link` では対話的にプロジェクトを選択する）:
 
@@ -217,6 +216,13 @@ PR ごとに GitHub Actions（`.github/workflows/ci.yaml`）で次の 3 つを�
 | `check`      | lint・型チェック・単体テスト                                                                            |
 | `migrations` | 空の DB に全 migration と seed を適用し、`lib/database.types.ts` が最新か確認する                       |
 | `e2e`        | ローカル Supabase を起動して E2E を実行する。レポートは Actions の実行結果から 7 日間ダウンロードできる |
+
+# 本番への公開
+
+`main` に merge すると CI が prd へ `db push` し、成功するとアプリが自動で公開されます（Vercel の Deployment Checks）。
+
+- DB はアプリより先に更新されます。使用中の列の削除など、動いているアプリを壊す変更は 2 回の PR に分けます（使うのをやめて公開 → 削除）
+- 問題が起きたら Vercel の Instant Rollback でアプリを戻します。DB は戻りません
 
 # リンク
 
