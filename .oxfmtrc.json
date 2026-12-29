@@ -5,6 +5,5 @@
   },
   "sortTailwindcss": {
     "stylesheet": "./app/globals.css"
-  },
-  "ignorePatterns": ["lib/database.types.ts"]
+  }
 }
