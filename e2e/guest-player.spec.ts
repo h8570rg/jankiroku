@@ -40,24 +40,7 @@ test.describe("ゲストプレイヤー", () => {
     await expect(page.getByText(guestName).first()).toBeVisible();
   });
 
-  test("プレイヤー追加ドロワーからゲストを追加 → 再読み込み後も残っている", async ({ page }) => {
-    await page.goto(SEED_GUEST_ADD_MATCH_URL);
-    await page.getByRole("button", { name: "プレイヤーを追加" }).click();
-
-    const drawer = page.getByRole("dialog", { name: "プレイヤー選択" });
-    await expect(drawer).toBeVisible();
-
-    const guestName = `g${Date.now().toString().slice(-8)}`;
-    await createGuestInDialog(drawer, guestName);
-
-    await drawer.getByRole("button", { name: "決定" }).click();
-    await expect(drawer).not.toBeVisible();
-
-    await page.reload();
-    await expect(page.getByText(guestName).first()).toBeVisible();
-  });
-
-  test("プレイヤーを追加した直後に、再読み込みなしで結果とチップの入力欄に出る", async ({
+  test("ゲストを追加すると、すぐに結果とチップの入力欄に出て、再読み込み後も残る", async ({
     page,
   }) => {
     await page.goto(SEED_GUEST_ADD_MATCH_URL);
@@ -79,6 +62,9 @@ test.describe("ゲストプレイヤー", () => {
       await dialog.getByRole("button", { name: "キャンセル" }).click();
       await expect(dialog).not.toBeVisible();
     }
+
+    await page.reload();
+    await expect(page.getByText(guestName).first()).toBeVisible();
   });
 
   test("プレイヤーを選んで決定せずに閉じると、開き直したときに選択が残らない", async ({ page }) => {
@@ -118,26 +104,14 @@ test.describe("ゲストプレイヤー", () => {
   });
 
   test("マッチ作成のプレイヤー検索でゲストはヒットしない", async ({ page }) => {
-    // 一意の名前でゲストを作っておく
     const dialog = await openCreateMatchPlayerStep(page);
-    const guestName = `g${Date.now().toString().slice(-8)}`;
-    await createGuestInDialog(dialog, guestName);
-
-    // 同じドロワー内で検索 (selected には残るが search 結果には出ない)
-    await dialog.getByRole("searchbox").fill(guestName);
+    await dialog.getByRole("searchbox").fill(TEST_USERS.dave.name);
     await expect(dialog.getByText("ユーザーが見つかりませんでした")).toBeVisible();
   });
 
   test("フレンド検索でゲストはヒットしない", async ({ page }) => {
-    // 一意の名前でゲストを作成
-    const dialog = await openCreateMatchPlayerStep(page);
-    const guestName = `g${Date.now().toString().slice(-8)}`;
-    await createGuestInDialog(dialog, guestName);
-
-    // フレンド追加画面に移動して検索
     await page.goto("/friends/add");
-    await page.getByRole("searchbox", { name: /検索|ユーザーID/ }).fill(guestName);
-
+    await page.getByRole("searchbox", { name: /検索|ユーザーID/ }).fill(TEST_USERS.dave.name);
     await expect(page.getByText("見つかりませんでした")).toBeVisible();
   });
 });

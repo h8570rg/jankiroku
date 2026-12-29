@@ -44,9 +44,19 @@ export const SEED_4RULE_5PLAYER_MATCH_ID = "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee
 export const SEED_4RULE_5PLAYER_MATCH_URL = `/matches/${SEED_4RULE_5PLAYER_MATCH_ID}`;
 
 /**
- * seed.sql の testuser 非参加マッチ。一覧カードは日付 2020/1/15 で識別する
+ * seed.sql の並び替え確認用マッチ（参加プレイヤーとルールは SEED_4RULE_5PLAYER_MATCH と同じ）
+ * game-reorder.spec.ts のみが書き込む（他の E2E テストと分離）
  */
-export const SEED_ALICE_ONLY_MATCH_DATE_LABEL = "2020/1/15";
+export const SEED_GAME_REORDER_MATCH_ID = "0d000000-0000-0000-0000-000000000001";
+export const SEED_GAME_REORDER_MATCH_URL = `/matches/${SEED_GAME_REORDER_MATCH_ID}`;
+
+/** seed.sql の作成途中のマッチ（ルールと参加者が未保存・2020/1/20） */
+export const SEED_INCOMPLETE_MATCH_ID = "0e000000-0000-0000-0000-000000000001";
+
+/**
+ * seed.sql の testuser 非参加マッチ（アリス単独・2020/1/15）
+ */
+export const SEED_ALICE_ONLY_MATCH_ID = "ffffffff-ffff-ffff-ffff-ffffffffffff";
 
 /**
  * seed.sql の testuser 参加の過去マッチ。新しい順（2023/5/10 → 2022/8/20 → 2021/3/1）
@@ -96,6 +106,12 @@ export const TEST_USERS = {
     email: "carol@example.com",
     displayId: "carol123",
     name: "キャロル",
+  },
+  /** testuser のフレンドではない。friends.spec.ts のみがフレンドに追加・削除する */
+  ellen: {
+    email: "ellen@example.com",
+    displayId: "ellen123",
+    name: "エレン",
   },
   /** seed.sql に事前投入されているゲストプレイヤー */
   dave: {

@@ -109,9 +109,12 @@ export async function getMatches({
 
   // matches を起点にすると、created_at の索引順に読んで limit 件で止まる。
   // match_players を起点にすると、参加している全成績表を組み立ててから並び替えるため遅い。
+  // 成績表はルールと参加者より先に保存されるため、作成途中のものは !inner で除く。
   let query = supabase
     .from("matches")
-    .select("*, match_players(*, profiles!inner(*)), rules(*), games(*, game_players(*))");
+    .select(
+      "*, match_players!inner(*, profiles!inner(*)), rules!inner(*), games(*, game_players(*))",
+    );
   if (before) {
     query = query.lt("created_at", before);
   }
