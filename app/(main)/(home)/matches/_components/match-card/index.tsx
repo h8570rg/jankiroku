@@ -2,24 +2,17 @@ import { Card, cardVariants, Separator, Skeleton, Typography } from "@heroui/rea
 import NextLink from "next/link";
 import { UserAvatar } from "@/components/user-avatar";
 import type { Match } from "@/lib/type";
-import { dayjs } from "@/lib/utils/date";
+import { formatMatchDate } from "@/lib/utils/date";
 
 export function MatchCard({ match, userProfileId }: { match: Match; userProfileId: string }) {
-  const { createdAt } = match;
   const player = match.players.find((p) => p.id === userProfileId);
   if (!player) return null;
-  const today = dayjs();
-  const targetDate = dayjs(createdAt);
-  const isSameYear = today.isSame(targetDate, "year");
-  const displayDate = isSameYear
-    ? dayjs(createdAt).format("M/D")
-    : dayjs(createdAt).format("YYYY/M/D");
 
   return (
     <NextLink href={`/matches/${match.id}`} className={cardVariants().base()}>
       <Card.Header>
         <div className="flex w-full items-center justify-between">
-          <Typography>{displayDate}</Typography>
+          <Typography>{formatMatchDate(match.createdAt)}</Typography>
           <div className="flex -space-x-2 *:ring-2 *:ring-segment">
             {match.players.map((player) => (
               <UserAvatar

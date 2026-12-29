@@ -60,10 +60,6 @@
 }
 
 @layer components {
-  .heading-1 {
-    @apply text-base text-muted;
-  }
-
   .avatar {
     --radius: 9999px;
   }

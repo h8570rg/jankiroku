@@ -13,13 +13,16 @@ export default function MatchLoading() {
   return (
     <div className="flex h-full flex-col" aria-busy="true">
       <div className="mb-1 flex items-center justify-between">
-        <NextLink
-          className={buttonVariants({ isIconOnly: true, variant: "ghost" })}
-          href="/matches"
-          aria-label="戻る"
-        >
-          <ChevronLeft />
-        </NextLink>
+        <div className="flex items-center gap-1">
+          <NextLink
+            className={buttonVariants({ isIconOnly: true, variant: "ghost" })}
+            href="/matches"
+            aria-label="戻る"
+          >
+            <ChevronLeft />
+          </NextLink>
+          <Skeleton className="h-6 w-14 rounded-lg" />
+        </div>
         <div className="flex items-center gap-2 pr-2">
           <Skeleton className="size-6 rounded-lg" />
           <Skeleton className="size-6 rounded-lg" />
