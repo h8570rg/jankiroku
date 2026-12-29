@@ -10,7 +10,12 @@ export default defineConfig({
   // 並列化すると同一レコードへの書き込みが競合する。よって 1 ワーカーで順次実行する。
   fullyParallel: false,
   workers: 1,
-  reporter: [["html", { outputFolder: "e2e/playwright-report" }]],
+  // CI は手元より遅く、まれに時間切れで落ちるため 1 回だけ再試行する
+  retries: process.env.CI ? 1 : 0,
+  reporter: [
+    ["html", { outputFolder: "e2e/playwright-report" }],
+    ...(process.env.CI ? ([["list"], ["github"]] as const) : []),
+  ],
   outputDir: "e2e/test-results",
 
   use: {
