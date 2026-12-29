@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/button";
  * 成績表の読み込み中。ヘッダーと表の形をそのまま残し、戻るボタンだけは先に押せるようにする。
  * buttonVariants がクライアントの関数なので Client Component にしている。
  */
-export default function Loading() {
+export default function MatchLoading() {
   return (
     <div className="flex h-full flex-col" aria-busy="true">
       <div className="mb-1 flex items-center justify-between">

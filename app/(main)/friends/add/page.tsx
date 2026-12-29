@@ -70,7 +70,12 @@ async function SearchResults({ query }: { query: string }) {
 
 function FriendSearchSkeleton() {
   return (
-    <SearchField aria-label="ユーザーIDもしくは名前で検索" variant="secondary" isDisabled>
+    <SearchField
+      aria-label="ユーザーIDもしくは名前で検索"
+      aria-busy="true"
+      variant="secondary"
+      isDisabled
+    >
       <SearchField.Group>
         <SearchField.SearchIcon />
         <SearchField.Input placeholder="ユーザーIDもしくは名前で検索" />

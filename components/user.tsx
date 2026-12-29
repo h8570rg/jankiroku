@@ -26,10 +26,10 @@ export function User({ name, displayId, avatarPath, className }: UserProps) {
   );
 }
 
-// TODO: Userと高さを合わせる
+/** 高さは、名前とユーザーIDの2行が出ている `User` に合わせている */
 export function UserSkeleton() {
   return (
-    <div className="flex items-center justify-center gap-2 rounded-sm">
+    <div className="flex h-11 items-center justify-center gap-2 rounded-sm">
       <Skeleton className="size-10 rounded-full" />
       <div className="flex-1 space-y-2">
         <Skeleton className="h-3 w-36 rounded-lg" />

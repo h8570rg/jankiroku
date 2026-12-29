@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <div className="mx-auto max-w-md">
-      <Suspense>
+      <Suspense fallback={null}>
         <RegisteredUserRedirect />
       </Suspense>
       <Typography type="h1" className="mx-auto mb-4 w-fit text-lg">
