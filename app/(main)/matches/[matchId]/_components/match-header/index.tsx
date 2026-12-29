@@ -1,9 +1,10 @@
 "use client";
 
 import { Typography, useOverlayState } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import { ChevronLeft, FileText, UserPlus } from "lucide-react";
 import NextLink from "next/link";
-import { Button, buttonVariants } from "@/components/button";
+import { Button } from "@/components/button";
 import type { Match, Player } from "@/lib/type";
 import { formatMatchDate } from "@/lib/utils/date";
 import { PlayersDrawer } from "../players-drawer";

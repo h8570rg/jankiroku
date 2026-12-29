@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "@heroui/react";
 import { Check } from "lucide-react";
 

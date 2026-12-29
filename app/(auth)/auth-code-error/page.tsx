@@ -1,8 +1,6 @@
-"use client";
-
 import { cn, Typography } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import NextLink from "next/link";
-import { buttonVariants } from "@/components/button";
 
 /**
  * @see https://supabase.com/docs/guides/auth/server-side/oauth-with-pkce-flow-for-ssr

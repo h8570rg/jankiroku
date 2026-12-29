@@ -1,8 +1,10 @@
 "use client";
 
 import { SearchField } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
+import { UserPlus } from "lucide-react";
+import NextLink from "next/link";
 import { createContext, use, useState } from "react";
-import { AddButton } from "../add-button";
 
 const FriendsFilterContext = createContext("");
 
@@ -35,7 +37,13 @@ export function FriendsFilter({ children }: { children: React.ReactNode }) {
             <SearchField.ClearButton />
           </SearchField.Group>
         </SearchField>
-        <AddButton />
+        <NextLink
+          className={buttonVariants({ isIconOnly: true, variant: "ghost" })}
+          href="/friends/add"
+          aria-label="フレンド追加"
+        >
+          <UserPlus />
+        </NextLink>
       </div>
       <FriendsFilterContext value={query}>{children}</FriendsFilterContext>
     </div>

@@ -1,10 +1,12 @@
 import { Skeleton, Typography } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
+import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
+import NextLink from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { maskEmail } from "@/lib/utils/email";
 import { getPendingEmail } from "../_lib/otp";
-import { BackButton } from "./_components/back-button";
 import { VerifyForm } from "./_components/verify-form";
 
 export const metadata: Metadata = {
@@ -14,7 +16,17 @@ export const metadata: Metadata = {
 export default function VerifyPage() {
   return (
     <div className="mx-auto max-w-md">
-      <BackButton />
+      <NextLink
+        className={buttonVariants({
+          isIconOnly: true,
+          variant: "ghost",
+          className: "fixed top-4 left-4",
+        })}
+        href="/login"
+        aria-label="戻る"
+      >
+        <ChevronLeft />
+      </NextLink>
       <Typography type="h1" className="mx-auto mb-4 w-fit text-lg">
         ログインコード入力
       </Typography>

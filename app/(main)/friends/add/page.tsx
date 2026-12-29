@@ -1,10 +1,12 @@
 import { SearchField, Typography } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
+import { ChevronLeft } from "lucide-react";
+import NextLink from "next/link";
 import { Suspense } from "react";
 import { User, UserSkeleton } from "@/components/user";
 import { getFriends } from "@/lib/data/friend";
 import { searchPlayers } from "@/lib/data/player";
 import { AddFriendButton } from "./_components/add-friend-button";
-import { BackButton } from "./_components/back-button";
 import { FriendSearch } from "./_components/friend-search";
 
 type SearchParams = Promise<{ query?: string }>;
@@ -13,7 +15,13 @@ export default function AddFriendPage({ searchParams }: { searchParams: SearchPa
   return (
     <div>
       <div className="mb-4 flex items-center gap-1">
-        <BackButton />
+        <NextLink
+          className={buttonVariants({ isIconOnly: true, variant: "ghost" })}
+          href="/friends"
+          aria-label="戻る"
+        >
+          <ChevronLeft />
+        </NextLink>
         <Typography type="h1" className="text-lg">
           フレンド追加
         </Typography>
