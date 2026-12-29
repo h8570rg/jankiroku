@@ -208,6 +208,16 @@ playwright.config.ts  # Playwright設定
 - `global-setup` で毎回 DB を reset します
 - `auth.setup.ts` がテスト用ユーザーでログインし、セッションを保存します
 
+# CI
+
+PR ごとに GitHub Actions（`.github/workflows/ci.yaml`）で次の 3 つを実行します。すべて成功しないと merge できません。
+
+| ジョブ       | 内容                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| `check`      | lint・型チェック・単体テスト                                                                            |
+| `migrations` | 空の DB に全 migration と seed を適用し、`lib/database.types.ts` が最新か確認する                       |
+| `e2e`        | ローカル Supabase を起動して E2E を実行する。レポートは Actions の実行結果から 7 日間ダウンロードできる |
+
 # リンク
 
 - [Local development workflow](https://supabase.com/docs/guides/local-development/cli-workflows)
