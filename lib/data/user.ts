@@ -44,7 +44,6 @@ export async function getNullableUserProfile(): Promise<UserProfile | null> {
     name: row.name,
     displayId: row.display_id,
     avatarPath: row.avatar_path,
-    userId: user.id,
   };
 }
 
@@ -126,7 +125,6 @@ export async function updateUserProfile({
       name: row.name,
       displayId: row.display_id,
       avatarPath: row.avatar_path,
-      userId: user.id,
     },
   };
 }

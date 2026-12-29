@@ -1,4 +1,5 @@
 import "server-only";
+import type { Tables } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 import type { CalcMethod, Match, Rate } from "@/lib/type";
 import { aggregateMatchPlayerStats } from "@/lib/utils/match";
@@ -155,38 +156,13 @@ export async function updateMatchPlayer({
     .throwOnError();
 }
 
-const formatMatch = (match: {
-  id: string;
-  created_at: string;
-  match_players: {
-    profiles: {
-      id: string;
-      name: string | null;
-      display_id: string | null;
-      avatar_path: string | null;
-      user_id: string | null;
-    };
-    chip_count: number | null;
-  }[];
-  rules: {
-    players_count: number;
-    default_points: number;
-    default_calc_points: number;
-    rate: number;
-    chip_rate: number;
-    crack_box_bonus: number;
-    calc_method: string;
-    incline: string;
-  }[];
-  games: {
-    id: string;
-    game_players: {
-      player_id: string;
-      score: number;
-      rank: number;
-    }[];
-  }[];
-}): Match => {
+type MatchRow = Tables<"matches"> & {
+  match_players: (Tables<"match_players"> & { profiles: Tables<"profiles"> })[];
+  rules: Tables<"rules">[];
+  games: (Tables<"games"> & { game_players: Tables<"game_players">[] })[];
+};
+
+const formatMatch = (match: MatchRow): Match => {
   const rule = match.rules[0];
   const incline = rule.incline.split("_").map((value) => Number(value));
   const [incline1, incline2, incline3, incline4] = incline;
