@@ -25,16 +25,12 @@ export type Player = {
  * ログインしている自分。登録済みの profile。
  * layout で未登録ユーザーは `/register` に redirect されるため、
  * (main) 配下では必ず登録済みとして扱える。
- *
- * - `id`: `profiles.id`（`userProfileId`）。登録ユーザーでは `userId` と同じ
- * - `userId`: `auth.users.id`
  */
 export type UserProfile = {
   id: string;
   name: string;
   displayId: string;
   avatarPath: string | null;
-  userId: string;
 };
 
 export type Match = {
