@@ -1,9 +1,8 @@
-"use server";
-
 /**
  * @see https://supabase.com/docs/guides/auth/server-side/creating-a-client
  * @see https://supabase.com/docs/guides/auth/server-side/nextjs
  */
+import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { io } from "next/cache";
 import { cookies } from "next/headers";

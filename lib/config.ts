@@ -31,6 +31,8 @@ export const DISPLAY_ID_MIN_LENGTH = 4;
 export const DISPLAY_ID_MAX_LENGTH = 12;
 /** 成績表一覧で 1 回に読み込む件数 */
 export const MATCHES_PAGE_SIZE = 20;
+/** プレイヤー検索で返す最大件数 */
+export const PLAYER_SEARCH_LIMIT = 50;
 
 export const rates = [0, 1, 3, 5, 10, 20] as const;
 export const rateLabel: Record<(typeof rates)[number], string> = {

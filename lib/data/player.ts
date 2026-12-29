@@ -1,4 +1,5 @@
 import "server-only";
+import { PLAYER_SEARCH_LIMIT } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import type { Player } from "@/lib/type";
 import { getUser } from "./user";
@@ -6,7 +7,7 @@ import { getUser } from "./user";
 /**
  * 登録済みプレイヤーのみを検索する。ゲストは含まれない。
  * 「フレンド済みか」の判定が必要な場合は呼び出し側で `getFriends()`
- * と組み合わせる。
+ * と組み合わせる。件数が多いときは、ユーザーID順に `PLAYER_SEARCH_LIMIT` 件まで返す。
  */
 export async function searchPlayers({ text }: { text: string }): Promise<Player[]> {
   if (text === "") {
@@ -22,11 +23,14 @@ export async function searchPlayers({ text }: { text: string }): Promise<Player[
   const profilesResponse = await supabase
     .from("profiles")
     .select("*")
-    .or(`name.ilike.%${text}%,display_id.ilike.%${text}%`)
+    // 値に「,」や「)」が含まれても区切りと解釈されないように、二重引用符で囲む
+    .or(`name.ilike."%${text}%",display_id.ilike."%${text}%"`)
     .not("display_id", "is", null)
     .not("name", "is", null)
     .not("user_id", "is", null)
-    .neq("id", user.id);
+    .neq("id", user.id)
+    .order("display_id")
+    .limit(PLAYER_SEARCH_LIMIT);
 
   if (profilesResponse.error) throw profilesResponse.error;
   return profilesResponse.data.map((row) => ({
