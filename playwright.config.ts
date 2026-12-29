@@ -17,6 +17,8 @@ export default defineConfig({
     ...devices["Pixel 7"],
     baseURL: `http://localhost:${process.env.E2E_PORT}`,
     trace: "on-first-retry",
+    // ドロワーなどのアニメーション中はクリックが待たされるため、止めて実行する
+    contextOptions: { reducedMotion: "reduce" },
   },
 
   projects: [

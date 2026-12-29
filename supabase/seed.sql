@@ -282,7 +282,7 @@ INSERT INTO public.rules (
 );
 
 -- E2E用: testuser 非参加の対局（アリス単独）。RLS で testuser から見えないことを確認する
--- created_at を 2020-01-15 にして、一覧カードの日付で識別する
+-- created_at は 2020-01-15。E2E はこの直後の日時から一覧を取得し、含まれないことを確かめる
 INSERT INTO public.matches (id, created_by, created_at) VALUES
   (
     'ffffffff-ffff-ffff-ffff-ffffffffffff',

@@ -44,9 +44,9 @@ export const SEED_4RULE_5PLAYER_MATCH_ID = "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee
 export const SEED_4RULE_5PLAYER_MATCH_URL = `/matches/${SEED_4RULE_5PLAYER_MATCH_ID}`;
 
 /**
- * seed.sql の testuser 非参加マッチ。一覧カードは日付 2020/1/15 で識別する
+ * seed.sql の testuser 非参加マッチ（アリス単独・2020/1/15）
  */
-export const SEED_ALICE_ONLY_MATCH_DATE_LABEL = "2020/1/15";
+export const SEED_ALICE_ONLY_MATCH_ID = "ffffffff-ffff-ffff-ffff-ffffffffffff";
 
 /**
  * seed.sql の testuser 参加の過去マッチ。新しい順（2023/5/10 → 2022/8/20 → 2021/3/1）
