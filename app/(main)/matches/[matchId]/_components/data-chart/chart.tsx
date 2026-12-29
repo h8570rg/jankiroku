@@ -50,7 +50,7 @@ export function Chart({ match }: { match: Match }) {
         // https://github.com/recharts/recharts/issues/6716
         initialDimension={{ width: 800, height: 300 }}
       >
-        <LineChart data={data}>
+        <LineChart data={data} accessibilityLayer={false}>
           <XAxis
             type="number"
             dataKey="name"
@@ -84,6 +84,7 @@ export function Chart({ match }: { match: Match }) {
               stroke={colors[match.players.indexOf(player)] ?? "#D4D4D8"}
               strokeWidth={2}
               dot={{ strokeWidth: 4, r: 1 }}
+              activeDot={false}
             />
           ))}
         </LineChart>
